@@ -1,58 +1,76 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FUT27 · Juego de fútbol para PC con Ultimate Team y online</title>
-<meta name="description" content="FUT27 es un juego de fútbol para PC: partidos 11 contra 11, Ultimate Team con sobres y rankeds, futsal, entrenamiento y partidos con amigos desde el móvil o el navegador.">
-<meta name="keywords" content="FUT27, juego de futbol, futbol PC, ultimate team, rankeds, futsal, jugar con amigos">
-<meta name="theme-color" content="#0d47c9">
+<title>FUT27 · Juego de fútbol para PC · RD Games</title>
+<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds, futsal y partidos con amigos. Descárgalo o juega en el navegador.">
+<meta name="keywords" content="FUT27, FUT 27, RD Games, juego de futbol, futbol PC, ultimate team, futsal">
+<meta name="theme-color" content="#0b3d8c">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://fut27.onrender.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FUT27 · El fútbol es tuyo">
-<meta property="og:description" content="Juego de fútbol para PC con Ultimate Team, rankeds y partidos con amigos desde cualquier dispositivo.">
+<meta property="og:title" content="FUT27 · RD Games">
+<meta property="og:description" content="Juego de fútbol para PC: descárgalo o juega en el navegador.">
 <meta property="og:image" content="https://fut27.onrender.com/logo.png">
 <meta property="og:url" content="https://fut27.onrender.com/">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"FUT27","url":"https://fut27.onrender.com/",
+ "author":{"@type":"Organization","name":"RD Games"},
  "description":"Juego de fútbol para PC con Ultimate Team, rankeds, futsal y partidos con amigos.",
- "genre":["Deportes","Fútbol"],"gamePlatform":["PC","Windows"],"inLanguage":"es","image":"https://fut27.onrender.com/logo.png",
- "playMode":["SinglePlayer","MultiPlayer"]}
+ "genre":["Deportes","Fútbol"],"gamePlatform":["PC","Windows","Navegador"],"inLanguage":"es","image":"https://fut27.onrender.com/logo.png"}
 </script>
 <style>
+/* Exo 2 y Caveat Brush: SIL Open Font License */
+@font-face{font-family:Exo2;src:url(fuentes/exo2.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Brush;src:url(fuentes/caveatbrush.woff2) format("woff2");font-display:swap}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#061230 url(fondo.jpg) center/cover fixed;color:#dbe7ff;font-family:"Segoe UI",Roboto,Arial,sans-serif}
-.velo{min-height:100vh;background:linear-gradient(180deg,rgba(6,18,48,.35),rgba(6,18,48,.93) 50%);padding:6vh 6vw}
-header{text-align:center;margin-bottom:6vh}
-header img{width:180px;height:180px}
-h1{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(56px,11vw,130px);letter-spacing:4px;color:#b8cdff;transform:skewX(-8deg);line-height:1;text-shadow:0 10px 30px rgba(0,30,120,.6)}
-.lema{font-size:clamp(18px,2.6vw,28px);letter-spacing:6px;color:#9fb9ef;margin-top:12px;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:1150px;margin:0 auto}
-.card{background:rgba(13,30,80,.8);border:3px solid rgba(175,200,245,.5);padding:26px}
-h2{font-family:Impact,"Arial Black",sans-serif;font-size:28px;letter-spacing:2px;color:#fff;margin-bottom:10px;text-transform:uppercase}
-p,li{font-size:17px;line-height:1.55;color:#c7d7f8}
-ul{padding-left:20px}
-.cta{max-width:1150px;margin:5vh auto 0;text-align:center}
-.btn{display:inline-block;font-family:Impact,"Arial Black",sans-serif;font-size:24px;letter-spacing:3px;color:#0d1f55;background:#e8f0ff;padding:16px 40px;transform:skewX(-8deg);text-decoration:none}
-footer{max-width:1150px;margin:6vh auto 0;font-size:14px;color:#8aa3d6;text-align:center;line-height:1.7}
+html,body{min-height:100%;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% 110%,#2a7cc4 0%,#1a5aa8 35%,#0f3f8a 70%,#0b2f6e 100%) fixed;color:#fff;font-family:Brush,"Comic Sans MS",cursive;display:flex;justify-content:center}
+main{width:100%;max-width:980px;min-width:0;padding:5vh 5vw 4vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;align-items:center;justify-content:center;gap:4%;margin-bottom:5vh}
+h1{flex:0 1 60%;min-width:0;line-height:0}
+h1 img{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
+.rd{flex:0 0 auto;text-align:center;line-height:1;transform:skewX(-10deg)}
+.rd b{display:block;font-family:Exo2,"Arial Black",sans-serif;font-weight:900;font-size:clamp(28px,6.2vw,58px);letter-spacing:1px}
+.rd i{display:block;font-style:normal;font-size:clamp(12px,2.2vw,21px);letter-spacing:3px;margin-top:-2px}
+.circulo{flex:0 0 auto;width:clamp(60px,11vw,105px)}
+.circulo img{width:100%;height:auto;display:block}
+.video{width:58%;min-width:260px;aspect-ratio:16/10;border:4px solid #e9f1ff;box-shadow:0 8px 0 rgba(255,255,255,.18),0 0 30px rgba(140,190,255,.25);position:relative;overflow:hidden;background:rgba(10,40,110,.35);margin-bottom:6vh}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.video .aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,4vw,40px);letter-spacing:2px;color:#0b1c3d;text-align:center}
+.bt{display:flex;align-items:center;justify-content:center;width:86%;min-height:clamp(64px,12vw,140px);border-radius:999px;font-size:clamp(20px,6.2vw,62px);letter-spacing:clamp(0px,.3vw,2px);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-bottom:4vh;text-align:center;padding:0 4%}
+.bt:hover,.bt:focus-visible{transform:scale(1.03);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
+.descargar{color:#fff;border:6px solid #eef4ff;background:rgba(255,255,255,.04);box-shadow:0 6px 0 rgba(255,255,255,.15)}
+.navegador{color:#0b1220;background:#fff;border:6px solid #fff;width:88%}
+#nota{min-height:1.4em;font-size:clamp(16px,2.6vw,24px);letter-spacing:1px;color:#d6e6ff;text-align:center;margin:-2vh 0 3vh;opacity:0;transition:opacity .3s}
+#nota.ver{opacity:1}
+footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;color:#a9c4ec;text-align:center;margin-top:2vh}
 </style></head>
-<body><div class="velo">
-<header>
- <img src="logo.png" alt="Logo de FUT27">
- <h1>FUT27</h1>
- <p class="lema">El fútbol es tuyo</p>
-</header>
-<main class="grid">
- <section class="card"><h2>Partidos</h2><p>Fútbol 11 contra 11 y futsal en 3D, con 6 niveles de dificultad, formaciones, cambios con energía y menú de pausa.</p></section>
- <section class="card"><h2>Ultimate Team</h2><p>Abre sobres, arma tu once ideal y sube de la División 10 a Élite en partidos ranked.</p></section>
- <section class="card"><h2>Juega con amigos</h2><p>Tu amigo se une desde su móvil, tablet u otro PC de la misma Wi-Fi y controla al equipo rival desde el navegador.</p></section>
- <section class="card"><h2>Mando o teclado</h2><p>Detecta el mando de Xbox o PlayStation al momento, y si se desconecta el partido se pausa solo.</p></section>
- <section class="card"><h2>Entrenamiento</h2><p>Ejercicios de tiro, pase y uno contra uno para mejorar antes de las rankeds.</p></section>
- <section class="card"><h2>Requisitos</h2><ul><li>Windows 10 / 11 de 64 bits</li><li>Tarjeta gráfica con OpenGL</li><li>Teclado o mando</li></ul></section>
+<body>
+<main>
+ <header>
+  <h1><img src="fut27_texto.png" alt="FUT27" width="742" height="128"></h1>
+  <div class="rd" aria-label="RD Games"><b>RD</b><i>GAMES</i></div>
+  <div class="circulo"><img src="logo.png" alt="Logo de FUT27" width="256" height="256"></div>
+ </header>
+
+ <div class="video" id="video">
+  <video src="video.mp4" poster="fondo.jpg" controls playsinline preload="metadata"></video>
+  <div class="aviso" id="avisoVideo">VÍDEO PRÓXIMAMENTE</div>
+ </div>
+
+ <a class="bt descargar" href="#" data-nota="La descarga de FUT27 para Windows estará disponible muy pronto.">DESCARGAR FUT 27</a>
+ <a class="bt navegador" href="#" data-nota="Jugar en el navegador estará disponible muy pronto.">JUGAR EN EL NAVEGADOR</a>
+ <p id="nota" role="status"></p>
+
+ <footer>FUT27 es un juego de fútbol de RD Games hecho sobre el motor libre Google Research Football (Apache 2.0).<br>Fuentes Exo 2 y Caveat Brush (SIL Open Font License).</footer>
 </main>
-<div class="cta"><a class="btn" href="#">PRÓXIMAMENTE</a></div>
-<footer>
- FUT27 es un proyecto personal de fútbol hecho sobre el motor de código abierto Google Research Football (licencia Apache 2.0).<br>
- Música: MintoDog, ISAo, psychicparrot y Zane Little Music · Público: Gregor Quendel (OpenGameArt.org).
-</footer>
-</div></body></html>
+<script>
+/* si hay video.mp4 se ve el video; si no, solo el marco con el aviso */
+var v=document.querySelector("#video video"),a=document.getElementById("avisoVideo");
+v.addEventListener("loadeddata",function(){a.remove()});
+v.addEventListener("error",function(){v.remove()});
+document.querySelectorAll("[data-nota]").forEach(function(b){b.addEventListener("click",function(e){
+ if(b.getAttribute("href")!=="#")return;e.preventDefault();var n=document.getElementById("nota");n.textContent=b.dataset.nota;n.classList.add("ver")})});
+</script>
+</body></html>
