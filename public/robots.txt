@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fut27.onrender.com/sitemap.xml
