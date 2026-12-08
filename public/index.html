@@ -20,12 +20,12 @@
  "genre":["Deportes","Fútbol"],"gamePlatform":["PC","Windows","Navegador"],"inLanguage":"es","image":"https://fut27.onrender.com/logo.png"}
 </script>
 <style>
-/* Exo 2 y Caveat Brush: SIL Open Font License */
+/* Manga Temple (Blambot, la letra del juego) y Exo 2 (SIL Open Font License) */
 @font-face{font-family:Exo2;src:url(fuentes/exo2.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Brush;src:url(fuentes/caveatbrush.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Manga;src:url(fuentes/manga.woff2) format("woff2");font-display:swap}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{min-height:100%;overflow-x:hidden}
-body{background:radial-gradient(ellipse at 50% 110%,#2a7cc4 0%,#1a5aa8 35%,#0f3f8a 70%,#0b2f6e 100%) fixed;color:#fff;font-family:Brush,"Comic Sans MS",cursive;display:flex;justify-content:center}
+body{background:radial-gradient(ellipse at 50% 110%,#2a7cc4 0%,#1a5aa8 35%,#0f3f8a 70%,#0b2f6e 100%) fixed;color:#fff;font-family:Manga,"Comic Sans MS",cursive;display:flex;justify-content:center}
 main{width:100%;max-width:980px;min-width:0;padding:5vh 5vw 4vh;display:flex;flex-direction:column;align-items:center}
 header{width:100%;display:flex;align-items:center;justify-content:center;gap:4%;margin-bottom:5vh}
 h1{flex:0 1 60%;min-width:0;line-height:0}
@@ -35,15 +35,13 @@ h1 img{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
 .rd i{display:block;font-style:normal;font-size:clamp(12px,2.2vw,21px);letter-spacing:3px;margin-top:-2px}
 .circulo{flex:0 0 auto;width:clamp(60px,11vw,105px)}
 .circulo img{width:100%;height:auto;display:block}
-.video{width:58%;min-width:260px;aspect-ratio:16/10;border:4px solid #e9f1ff;box-shadow:0 8px 0 rgba(255,255,255,.18),0 0 30px rgba(140,190,255,.25);position:relative;overflow:hidden;background:rgba(10,40,110,.35);margin-bottom:6vh}
+.video{width:58%;min-width:260px;aspect-ratio:16/9;border:4px solid #e9f1ff;box-shadow:0 8px 0 rgba(255,255,255,.18),0 0 30px rgba(140,190,255,.25);position:relative;overflow:hidden;background:rgba(10,40,110,.35);margin-bottom:6vh}
 .video video{width:100%;height:100%;object-fit:cover;display:block}
 .video .aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,4vw,40px);letter-spacing:2px;color:#0b1c3d;text-align:center}
 .bt{display:flex;align-items:center;justify-content:center;width:86%;min-height:clamp(64px,12vw,140px);border-radius:999px;font-size:clamp(20px,6.2vw,62px);letter-spacing:clamp(0px,.3vw,2px);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-bottom:4vh;text-align:center;padding:0 4%}
 .bt:hover,.bt:focus-visible{transform:scale(1.03);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
 .descargar{color:#fff;border:6px solid #eef4ff;background:rgba(255,255,255,.04);box-shadow:0 6px 0 rgba(255,255,255,.15)}
 .navegador{color:#0b1220;background:#fff;border:6px solid #fff;width:88%}
-#nota{min-height:1.4em;font-size:clamp(16px,2.6vw,24px);letter-spacing:1px;color:#d6e6ff;text-align:center;margin:-2vh 0 3vh;opacity:0;transition:opacity .3s}
-#nota.ver{opacity:1}
 footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;color:#a9c4ec;text-align:center;margin-top:2vh}
 </style></head>
 <body>
@@ -55,22 +53,22 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
  </header>
 
  <div class="video" id="video">
-  <video src="video.mp4" poster="fondo.jpg" controls playsinline preload="metadata"></video>
-  <div class="aviso" id="avisoVideo">VÍDEO PRÓXIMAMENTE</div>
+  <video src="video.webm" poster="video_portada.jpg" controls playsinline preload="metadata"></video>
+  <div class="aviso" id="avisoVideo">COMO SE JUEGA</div>
  </div>
 
- <a class="bt descargar" href="#" data-nota="La descarga de FUT27 para Windows estará disponible muy pronto.">DESCARGAR FUT 27</a>
- <a class="bt navegador" href="#" data-nota="Jugar en el navegador estará disponible muy pronto.">JUGAR EN EL NAVEGADOR</a>
- <p id="nota" role="status"></p>
+ <a class="bt descargar" href="#video">DESCARGAR FUT 27</a>
+ <a class="bt navegador" href="#video">JUGAR EN EL NAVEGADOR</a>
 
- <footer>FUT27 es un juego de fútbol de RD Games hecho sobre el motor libre Google Research Football (Apache 2.0).<br>Fuentes Exo 2 y Caveat Brush (SIL Open Font License).</footer>
+ <footer>FUT27 es un juego de fútbol de RD Games hecho sobre el motor libre Google Research Football (Apache 2.0).<br>Letras: Manga Temple (Blambot) y Exo 2 (SIL Open Font License).</footer>
 </main>
 <script>
 /* si hay video.mp4 se ve el video; si no, solo el marco con el aviso */
 var v=document.querySelector("#video video"),a=document.getElementById("avisoVideo");
 v.addEventListener("loadeddata",function(){a.remove()});
 v.addEventListener("error",function(){v.remove()});
-document.querySelectorAll("[data-nota]").forEach(function(b){b.addEventListener("click",function(e){
- if(b.getAttribute("href")!=="#")return;e.preventDefault();var n=document.getElementById("nota");n.textContent=b.dataset.nota;n.classList.add("ver")})});
+/* los botones llevan al video que explica como entrar y como se juega */
+document.querySelectorAll('a[href="#video"]').forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();
+ document.getElementById("video").scrollIntoView({behavior:"smooth",block:"center"});if(v.isConnected){v.currentTime=0;v.play().catch(function(){})}})});
 </script>
 </body></html>
