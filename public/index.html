@@ -67,6 +67,10 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
 var v=document.querySelector("#video video"),a=document.getElementById("avisoVideo");
 v.addEventListener("loadeddata",function(){a.remove()});
 v.addEventListener("error",function(){v.remove()});
+/* los videos grabados en el navegador no traen la duracion: se busca saltando al final */
+v.addEventListener("loadedmetadata",function(){if(v.duration!==Infinity)return;
+ var f=function(){if(v.duration===Infinity)return;v.removeEventListener("durationchange",f);v.currentTime=0};
+ v.addEventListener("durationchange",f);v.currentTime=1e7});
 /* los botones llevan al video que explica como entrar y como se juega */
 document.querySelectorAll('a[href="#video"]').forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();
  document.getElementById("video").scrollIntoView({behavior:"smooth",block:"center"});if(v.isConnected){v.currentTime=0;v.play().catch(function(){})}})});
