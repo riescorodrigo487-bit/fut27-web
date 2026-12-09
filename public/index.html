@@ -88,16 +88,22 @@ bD.addEventListener("click",function(e){e.preventDefault();
    if(r.ok){location.href=ZIP;return}
    abre('<h2>DESCARGAR PARA WINDOWS</h2><p>LA DESCARGA SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')
   }).catch(function(){abre('<h2>SIN CONEXION</h2><p>NO SE HA PODIDO COMPROBAR LA DESCARGA. PRUEBA OTRA VEZ.</p>')});return}
- abre('<h2>FUT27 ES PARA PC</h2><p>EL JUEGO FUNCIONA EN ORDENADORES CON WINDOWS.'+' ENTRA DESDE UN PC CON WINDOWS PARA DESCARGARLO.'+'</p>')});
+ abre('<h2>FUT27 ES PARA PC</h2><p>EL JUEGO SE INSTALA EN UN PC CON WINDOWS. DESCARGALO DESDE EL PC'+(PLAT=="ANDROID"||PLAT=="IPHONE"?' Y LUEGO JUEGA DESDE AQUI CON "JUGAR EN EL NAVEGADOR".':'.')+'</p>')});
 /* jugar en el navegador: el menu de FUT27 sale en el navegador cuando el juego esta abierto en este PC */
 var bJ=document.getElementById("jugar"),JUEGO="http://127.0.0.1:27027/";
 bJ.addEventListener("click",function(e){e.preventDefault();
- if(PLAT=="ANDROID"||PLAT=="IPHONE"){abre('<h2>JUGAR EN EL NAVEGADOR</h2><p>FUT27 SE JUEGA EN UN PC CON WINDOWS. ENTRA DESDE EL PC PARA JUGAR.</p>');return}
+ if(PLAT=="ANDROID"||PLAT=="IPHONE"){movil();return}
  bJ.textContent="BUSCANDO FUT27...";
  var t=new AbortController(),r=setTimeout(function(){t.abort()},2500);
  fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal}).then(function(){location.href=JUEGO})
  .catch(function(){abre('<h2>ABRE FUT27 EN TU PC</h2><p>EL MENU DEL JUEGO SALE AQUI, EN EL NAVEGADOR, CUANDO FUT27 ESTA ABIERTO. ABRELO CON EL ACCESO FUT27 Y PULSA OTRA VEZ. SI NO LO TIENES, PULSA DESCARGAR.</p><button id="otra" type="button">PROBAR OTRA VEZ</button>');
   document.getElementById("otra").onclick=function(){cierra();bJ.click()}})
  .finally(function(){clearTimeout(r);bJ.textContent="JUGAR EN EL NAVEGADOR"})});
+/* en el movil: el juego va en tu PC y el movil es la pantalla y el mando (misma Wi-Fi) */
+function movil(){var g=localStorage.getItem("fut27pc")||"";
+ abre('<h2>JUGAR EN EL MOVIL</h2><p>ABRE FUT27 EN TU PC. ABAJO DEL MENU SALE "JUGAR EN EL MOVIL" CON UNA DIRECCION: ESCRIBELA AQUI. EL MOVIL Y EL PC EN LA MISMA WI-FI.</p><input id="ip" inputmode="decimal" placeholder="192.168.1.20:27027" autocomplete="off" value="'+g.replace(/[^\w.:-]/g,"")+'"><br><button id="ir" type="button">JUGAR</button>');
+ var ip=document.getElementById("ip"),ir=function(){var t=ip.value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  if(!/^[\w.-]+(:\d+)?$/.test(t)){ip.focus();return}if(!/:\d+$/.test(t))t+=":27027";localStorage.setItem("fut27pc",t);location.href="http://"+t+"/"};
+ document.getElementById("ir").onclick=ir;ip.onkeydown=function(k){if(k.key=="Enter")ir()}}
 </script>
 </body></html>
