@@ -1,12 +1,12 @@
 {
  "name": "FUT27",
  "short_name": "FUT27",
- "description": "Juega a FUT27 en el móvil: el móvil es la pantalla y el mando del FUT27 de tu PC.",
+ "description": "FUT27: juego de fútbol 5 contra 5.",
  "lang": "es",
- "start_url": "/?app=movil",
+ "start_url": "/jugar.html",
  "scope": "/",
  "display": "standalone",
- "orientation": "any",
+ "orientation": "landscape",
  "background_color": "#0f3f8a",
  "theme_color": "#0b3d8c",
  "icons": [

@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FUT27 · Juego de fútbol para PC · RD Games</title>
-<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds y futsal. Descárgalo en el PC o juega desde el móvil.">
+<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds y futsal. Juega en el navegador del móvil o del PC, o descárgalo.">
 <meta name="keywords" content="FUT27, FUT 27, RD Games, juego de futbol, futbol PC, ultimate team, futsal">
 <meta name="theme-color" content="#0b3d8c">
 <meta name="robots" content="index,follow">
@@ -72,7 +72,7 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
   <section class="zona" id="zonaMovil">
    <h2>MOVIL<small>ANDROID E IPHONE</small></h2>
    <div class="fila">
-    <a class="bt jugar" id="jugarMovil" href="#movil">JUGAR EN EL NAVEGADOR</a>
+    <a class="bt jugar" id="jugarMovil" href="jugar.html">JUGAR EN EL NAVEGADOR</a>
     <a class="bt descargar" id="bajarMovil" href="#movil">DESCARGAR EN EL MOVIL</a>
    </div>
   </section>
@@ -112,13 +112,8 @@ capa.addEventListener("click",function(e){if(e.target==capa)cierra()});
 document.addEventListener("keydown",function(e){if(e.key=="Escape")cierra()});
 function aqui(h,txt){return '<h2>'+h+'</h2><p>'+txt+'</p><p style="font-size:20px;color:#fff">FUT27.ONRENDER.COM</p>'}
 
-/* ---------- MOVIL: jugar en el navegador (el movil es la pantalla y el mando del FUT27 de tu PC) ---------- */
-function jugarMovil(){var g=localStorage.getItem("fut27pc")||"";
- abre('<h2>JUGAR EN EL NAVEGADOR</h2><p>ABRE FUT27 EN TU PC. ABAJO DEL MENU SALE "JUGAR EN EL MOVIL" CON UNA DIRECCION: ESCRIBELA AQUI. EL MOVIL Y EL PC EN LA MISMA WI-FI.</p><input id="ip" inputmode="decimal" placeholder="192.168.1.20:27027" autocomplete="off" value="'+g.replace(/[^\w.:-]/g,"")+'"><br><button id="ir" type="button">JUGAR</button>');
- var ip=$("ip"),ir=function(){var t=ip.value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
-  if(!/^[\w.-]+(:\d+)?$/.test(t)){ip.focus();return}if(!/:\d+$/.test(t))t+=":27027";localStorage.setItem("fut27pc",t);location.href="http://"+t+"/"};
- $("ir").onclick=ir;ip.onkeydown=function(k){if(k.key=="Enter")ir()}}
-$("jugarMovil").addEventListener("click",function(e){e.preventDefault();jugarMovil()});
+/* ---------- MOVIL: jugar en el navegador ---------- */
+$("jugarMovil").href="jugar.html";
 
 /* ---------- MOVIL: descargar (se instala como app en la pantalla de inicio) ---------- */
 var avisoInstalar=null;
@@ -132,16 +127,13 @@ $("bajarMovil").addEventListener("click",function(e){e.preventDefault();
  if(PLAT=="IPHONE"){abre('<h2>DESCARGAR EN EL IPHONE</h2><p>EN SAFARI PULSA COMPARTIR (EL CUADRADO CON LA FLECHA) Y LUEGO "ANADIR A PANTALLA DE INICIO".</p>');return}
  abre('<h2>DESCARGAR EN EL MOVIL</h2><p>EN EL MENU DEL NAVEGADOR (LOS TRES PUNTOS) PULSA "INSTALAR APLICACION" O "ANADIR A PANTALLA DE INICIO".</p>')});
 
-/* ---------- PC: jugar (el menu de FUT27 sale en el navegador cuando el juego esta abierto) ---------- */
+/* ---------- PC: jugar (si FUT27 esta abierto en este PC, su menu; si no, FUT27 en el navegador) ---------- */
 var JUEGO="http://127.0.0.1:27027/",bJ=$("jugarPC");
 bJ.addEventListener("click",function(e){e.preventDefault();
- if(MOVIL){abre(aqui("JUGAR EN EL PC","ABRE ESTA PAGINA EN TU PC CON WINDOWS. DESDE EL MOVIL USA \"JUGAR EN EL NAVEGADOR\"."));return}
- bJ.textContent="BUSCANDO FUT27...";
- var t=new AbortController(),r=setTimeout(function(){t.abort()},2500);
+ if(MOVIL){location.href="jugar.html";return}
+ var t=new AbortController(),r=setTimeout(function(){t.abort()},1500);
  fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal}).then(function(){location.href=JUEGO})
- .catch(function(){abre('<h2>ABRE FUT27 EN TU PC</h2><p>EL MENU DEL JUEGO SALE AQUI, EN EL NAVEGADOR, CUANDO FUT27 ESTA ABIERTO. ABRELO CON EL ACCESO FUT27 Y PULSA OTRA VEZ. SI NO LO TIENES, PULSA "DESCARGAR EN EL PC".</p><button id="otra" type="button">PROBAR OTRA VEZ</button>');
-  $("otra").onclick=function(){cierra();bJ.click()}})
- .finally(function(){clearTimeout(r);bJ.textContent="JUGAR EN EL PC"})});
+ .catch(function(){location.href="jugar.html"}).finally(function(){clearTimeout(r)})});
 
 /* ---------- PC: descargar (el zip para Windows si esta subido a la web) ---------- */
 var ZIP="descargas/FUT27_Windows.zip";
@@ -152,7 +144,5 @@ $("bajarPC").addEventListener("click",function(e){e.preventDefault();
    abre('<h2>DESCARGAR EN EL PC</h2><p>LA DESCARGA PARA WINDOWS SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')
   }).catch(function(){abre('<h2>SIN CONEXION</h2><p>NO SE HA PODIDO COMPROBAR LA DESCARGA. PRUEBA OTRA VEZ.</p>')})});
 
-/* abierta desde la app del movil: directo a jugar */
-if(new URLSearchParams(location.search).get("app")==="movil")jugarMovil();
 </script>
 </body></html>
