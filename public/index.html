@@ -2,22 +2,22 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FUT27 · Juego de fútbol para PC · RD Games</title>
-<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds, futsal y partidos con amigos. Descárgalo o juega en el navegador.">
+<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds y futsal. Descárgalo gratis.">
 <meta name="keywords" content="FUT27, FUT 27, RD Games, juego de futbol, futbol PC, ultimate team, futsal">
 <meta name="theme-color" content="#0b3d8c">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://fut27.onrender.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FUT27 · RD Games">
-<meta property="og:description" content="Juego de fútbol para PC: descárgalo o juega en el navegador.">
+<meta property="og:description" content="Juego de fútbol para PC.">
 <meta property="og:image" content="https://fut27.onrender.com/logo.png">
 <meta property="og:url" content="https://fut27.onrender.com/">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"FUT27","url":"https://fut27.onrender.com/",
  "author":{"@type":"Organization","name":"RD Games"},
- "description":"Juego de fútbol para PC con Ultimate Team, rankeds, futsal y partidos con amigos.",
- "genre":["Deportes","Fútbol"],"gamePlatform":["PC","Windows","Navegador"],"inLanguage":"es","image":"https://fut27.onrender.com/logo.png"}
+ "description":"Juego de fútbol para PC con Ultimate Team, rankeds y futsal.",
+ "genre":["Deportes","Fútbol"],"gamePlatform":["PC","Windows"],"inLanguage":"es","image":"https://fut27.onrender.com/logo.png"}
 </script>
 <style>
 /* Manga Temple (Blambot, la letra del juego) y Exo 2 (SIL Open Font License) */
@@ -38,7 +38,6 @@ h1 img{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
 .bt{display:flex;align-items:center;justify-content:center;width:86%;min-height:clamp(64px,12vw,140px);border-radius:999px;font-size:clamp(20px,6.2vw,62px);letter-spacing:clamp(0px,.3vw,2px);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-bottom:4vh;text-align:center;padding:0 4%}
 .bt:hover,.bt:focus-visible{transform:scale(1.03);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
 .descargar{color:#fff;border:6px solid #eef4ff;background:rgba(255,255,255,.04);box-shadow:0 6px 0 rgba(255,255,255,.15)}
-.navegador{color:#0b1220;background:#fff;border:6px solid #fff;width:88%}
 .capa{position:fixed;inset:0;background:rgba(4,16,44,.72);display:none;align-items:center;justify-content:center;padding:5vw;z-index:9}
 .capa.si{display:flex}
 .panel{background:#0f3f8a;border:5px solid #eef4ff;border-radius:28px;max-width:620px;width:100%;padding:28px 26px 24px;text-align:center;box-shadow:0 0 40px rgba(140,190,255,.35)}
@@ -59,7 +58,6 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
 
 
  <a class="bt descargar" id="descargar" href="#descargar">DESCARGAR FUT 27</a>
- <a class="bt navegador" id="jugar" href="http://127.0.0.1:27027/" >JUGAR EN EL NAVEGADOR</a>
 
  <div class="capa" id="capa" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
@@ -73,36 +71,21 @@ function plataforma(){var ua=navigator.userAgent,p=(navigator.userAgentData&&nav
  if(/win/i.test(p)||/windows/i.test(ua))return"WINDOWS";
  if(/mac/i.test(p))return"MAC";
  if(/linux|cros/i.test(p+ua))return"LINUX";return"PC"}
-var PLAT=plataforma(),MOVIL=PLAT=="ANDROID"||PLAT=="IPHONE";
-var bD=document.getElementById("descargar"),bJ=document.getElementById("jugar"),capa=document.getElementById("capa"),panel=document.getElementById("panel");
+var PLAT=plataforma();
+var bD=document.getElementById("descargar"),capa=document.getElementById("capa"),panel=document.getElementById("panel");
 bD.textContent=PLAT=="PC"?"DESCARGAR FUT 27":"DESCARGAR PARA "+PLAT;
-if(MOVIL)bJ.textContent="JUGAR DESDE EL MOVIL";
 function abre(h){panel.innerHTML=h+'<br><button class="cerrar" type="button">CERRAR</button>';capa.classList.add("si");
  panel.querySelector(".cerrar").onclick=cierra;var f=panel.querySelector("input,button,a");f&&f.focus()}
 function cierra(){capa.classList.remove("si")}
 capa.addEventListener("click",function(e){if(e.target==capa)cierra()});
 document.addEventListener("keydown",function(e){if(e.key=="Escape")cierra()});
 /* descargar: el zip para Windows si esta subido a la web */
-var JUEGO="http://127.0.0.1:27027/";
 var ZIP="descargas/FUT27_Windows.zip";
 bD.addEventListener("click",function(e){e.preventDefault();
  if(PLAT=="WINDOWS"||PLAT=="PC"){fetch(ZIP,{method:"HEAD"}).then(function(r){
    if(r.ok){location.href=ZIP;return}
    abre('<h2>DESCARGAR PARA WINDOWS</h2><p>LA DESCARGA SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')
   }).catch(function(){abre('<h2>SIN CONEXION</h2><p>NO SE HA PODIDO COMPROBAR LA DESCARGA. PRUEBA OTRA VEZ.</p>')});return}
- abre('<h2>FUT27 ES PARA PC</h2><p>EL JUEGO FUNCIONA EN ORDENADORES CON WINDOWS.'+(MOVIL?' CON ESTE '+(PLAT=="IPHONE"?"IPHONE":"MOVIL")+' PUEDES JUGAR COMO MANDO: PULSA "JUGAR DESDE EL MOVIL".':' ENTRA DESDE UN PC CON WINDOWS PARA DESCARGARLO.')+'</p>')});
-/* jugar: en el PC abre el juego (su menu va en el navegador); en el movil, el mando */
-bJ.addEventListener("click",function(e){
- e.preventDefault();
- if(!MOVIL){bJ.textContent="BUSCANDO FUT27...";
-  var t=new AbortController(),r=setTimeout(function(){t.abort()},2500);
-  fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal}).then(function(){location.href=JUEGO})
-  .catch(function(){abre('<h2>ABRE FUT27 EN TU PC</h2><p>'+(PLAT=="WINDOWS"?'EL MENU DEL JUEGO SE ABRE AQUI, EN EL NAVEGADOR, CUANDO FUT27 ESTA ENCENDIDO. ABRELO CON EL ACCESO FUT27 Y PULSA OTRA VEZ. SI NO LO TIENES, PULSA DESCARGAR.':'FUT27 FUNCIONA EN PC CON WINDOWS. ABRELO ALLI Y SU MENU SALE EN EL NAVEGADOR.')+'</p><button id="otra" type="button">PROBAR OTRA VEZ</button>');
-   document.getElementById("otra").onclick=function(){cierra();bJ.click()}})
-  .finally(function(){clearTimeout(r);bJ.textContent="JUGAR EN EL NAVEGADOR"});return}
- abre('<h2>JUGAR DESDE EL MOVIL</h2><p>EN EL PC: ONLINE &gt; AMISTOSO. ESCRIBE AQUI LA DIRECCION QUE SALE (MISMA WI-FI).</p><input id="ip" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"><br><button id="ir" type="button">ENTRAR</button>');
- var ip=document.getElementById("ip"),ir=function(){var t=ip.value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
-  if(!/^[\w.-]+(:\d+)?$/.test(t)){ip.focus();return}if(!/:\d+$/.test(t))t+=":27027";location.href="http://"+t+"/mando.html?j=2"};
- document.getElementById("ir").onclick=ir;ip.onkeydown=function(k){if(k.key=="Enter")ir()}});
+ abre('<h2>FUT27 ES PARA PC</h2><p>EL JUEGO FUNCIONA EN ORDENADORES CON WINDOWS.'+' ENTRA DESDE UN PC CON WINDOWS PARA DESCARGARLO.'+'</p>')});
 </script>
 </body></html>
