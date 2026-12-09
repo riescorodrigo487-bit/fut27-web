@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FUT27 · Subir el juego</title>
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Exo2;src:url(fuentes/exo2.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Manga;src:url(fuentes/manga.woff2) format("woff2");font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 110%,#2a7cc4 0%,#1a5aa8 35%,#0f3f8a 70%,#0b2f6e 100%) fixed;color:#fff;font-family:Manga,"Comic Sans MS",cursive;display:flex;justify-content:center;align-items:center;padding:5vh 5vw}
+main{width:100%;max-width:720px;text-align:center}
+h1{line-height:0;margin-bottom:5vh}h1 img{width:70%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
+.caja{border:4px solid #eef4ff;border-radius:34px;padding:26px 6%;background:rgba(255,255,255,.04);box-shadow:0 0 30px rgba(140,190,255,.3)}
+h2{font-weight:normal;font-size:clamp(26px,5vw,44px);letter-spacing:2px;margin-bottom:10px}
+p{font-size:clamp(16px,3vw,22px);line-height:1.35;color:#dbe8ff;margin-bottom:18px}
+#estado b{color:#fff;font-weight:normal}
+.bt{display:flex;align-items:center;justify-content:center;min-height:clamp(64px,10vw,100px);border-radius:999px;font-size:clamp(20px,3.6vw,34px);text-decoration:none;cursor:pointer;margin:14px 0;border:5px solid #fff;background:#fff;color:#0b1220;font-family:inherit;width:100%}
+.bt.otro{background:transparent;color:#fff;min-height:56px;font-size:clamp(16px,2.8vw,24px)}
+.bt:hover,.bt:focus-visible{transform:scale(1.02);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
+ol{text-align:left;font-size:clamp(15px,2.6vw,20px);line-height:1.5;color:#dbe8ff;margin:6px 0 0 1.3em}
+</style>
+</head><body><main>
+<h1><img src="fut27_texto.png" alt="FUT27"></h1>
+<div class="caja">
+ <h2>SUBIR EL JUEGO</h2>
+ <p id="estado">COMPROBANDO...</p>
+ <a class="bt" id="subir" href="#" target="_blank" rel="noopener">SUBIR EL ZIP</a>
+ <ol>
+  <li>ARRASTRA EL ZIP DE FUT27 A LA CAJA "ATTACH BINARIES".</li>
+  <li>CUANDO ACABE DE SUBIR, PULSA "PUBLISH RELEASE".</li>
+  <li>LISTO: EL BOTON DESCARGAR DE LA WEB YA DA ESE ZIP.</li>
+ </ol>
+ <button class="bt otro" id="mirar" type="button">COMPROBAR OTRA VEZ</button>
+ <a class="bt otro" href="./">VOLVER A LA WEB</a>
+</div>
+</main>
+<script>
+var REPO="riescorodrigo487-bit/fut27-web",$=function(i){return document.getElementById(i)};
+function dos(n){return(n<10?"0":"")+n}
+/* cada subida es una version nueva: la web siempre descarga la ultima */
+$("subir").addEventListener("click",function(){var d=new Date();
+ var tag="fut27-"+d.getFullYear()+dos(d.getMonth()+1)+dos(d.getDate())+"-"+dos(d.getHours())+dos(d.getMinutes());
+ this.href="https://github.com/"+REPO+"/releases/new?tag="+tag+"&title="+encodeURIComponent("FUT27 "+d.toLocaleDateString("es"))});
+function mirar(){$("estado").textContent="COMPROBANDO...";
+ fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+ .then(function(j){var a=j&&(j.assets||[]).filter(function(x){return /\.zip$/i.test(x.name)})[0];
+  $("estado").innerHTML=a?'AHORA SE DESCARGA: <b>'+a.name.toUpperCase()+'</b> ('+Math.round(a.size/1048576)+' MB, '+new Date(a.updated_at).toLocaleDateString("es")+')'
+   :'TODAVIA NO HAY NINGUN ZIP SUBIDO.'})
+ .catch(function(){$("estado").textContent="NO SE HA PODIDO COMPROBAR. PRUEBA OTRA VEZ."})}
+$("mirar").addEventListener("click",mirar);mirar();
+</script>
+</body></html>

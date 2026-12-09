@@ -127,22 +127,35 @@ $("bajarMovil").addEventListener("click",function(e){e.preventDefault();
  if(PLAT=="IPHONE"){abre('<h2>DESCARGAR EN EL IPHONE</h2><p>EN SAFARI PULSA COMPARTIR (EL CUADRADO CON LA FLECHA) Y LUEGO "ANADIR A PANTALLA DE INICIO".</p>');return}
  abre('<h2>DESCARGAR EN EL MOVIL</h2><p>EN EL MENU DEL NAVEGADOR (LOS TRES PUNTOS) PULSA "INSTALAR APLICACION" O "ANADIR A PANTALLA DE INICIO".</p>')});
 
-/* ---------- PC: jugar (si FUT27 esta abierto en este PC, su menu; si no, FUT27 en el navegador) ---------- */
-var JUEGO="http://127.0.0.1:27027/",bJ=$("jugarPC");
-bJ.addEventListener("click",function(e){e.preventDefault();
- if(MOVIL){location.href="jugar.html";return}
- var t=new AbortController(),r=setTimeout(function(){t.abort()},1500);
- fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal}).then(function(){location.href=JUEGO})
- .catch(function(){location.href="jugar.html"}).finally(function(){clearTimeout(r)})});
-
-/* ---------- PC: descargar (el zip para Windows si esta subido a la web) ---------- */
-var ZIP="descargas/FUT27_Windows.zip";
+/* ---------- PC: descargar = el zip que subas a GitHub (Releases del repo de la web; el mas nuevo manda) ---------- */
+var REPO="riescorodrigo487-bit/fut27-web";
+function zipSubido(){
+ return fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"})
+  .then(function(r){return r.ok?r.json():null}).then(function(j){
+   var a=j&&(j.assets||[]).filter(function(x){return /\.zip$/i.test(x.name)})[0];
+   return a?{url:a.browser_download_url,mb:Math.round(a.size/1048576)}:null}).catch(function(){return null})}
+function descargar(){
+ zipSubido().then(function(z){
+  if(z){location.href=z.url;abre('<h2>DESCARGANDO FUT27</h2><p>'+z.mb+' MB. CUANDO TERMINE, DESCOMPRIME EL ZIP Y ABRE "JUGAR FUT27".</p>');return}
+  abre('<h2>DESCARGAR EN EL PC</h2><p>LA DESCARGA PARA WINDOWS SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')})}
 $("bajarPC").addEventListener("click",function(e){e.preventDefault();
  if(MOVIL){abre(aqui("DESCARGAR EN EL PC","FUT27 SE INSTALA EN UN PC CON WINDOWS. ABRE ESTA PAGINA EN EL PC PARA DESCARGARLO."));return}
- fetch(ZIP,{method:"HEAD"}).then(function(r){
-   if(r.ok){location.href=ZIP;return}
-   abre('<h2>DESCARGAR EN EL PC</h2><p>LA DESCARGA PARA WINDOWS SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')
-  }).catch(function(){abre('<h2>SIN CONEXION</h2><p>NO SE HA PODIDO COMPROBAR LA DESCARGA. PRUEBA OTRA VEZ.</p>')})});
+ descargar()});
+
+/* ---------- PC: jugar = FUT27 abierto -> su menu; instalado -> se abre (fut27://); si no -> se descarga ---------- */
+var JUEGO="http://127.0.0.1:27027/",bJ=$("jugarPC");
+function abierto(ms){var t=new AbortController(),r=setTimeout(function(){t.abort()},ms);
+ return fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal})
+  .then(function(){return true},function(){return false}).finally(function(){clearTimeout(r)})}
+bJ.addEventListener("click",function(e){e.preventDefault();
+ if(MOVIL){location.href="jugar.html";return}
+ abierto(1500).then(function(si){
+  if(si){location.href=JUEGO;return}
+  var salio=false,fuera=function(){salio=true};
+  addEventListener("blur",fuera);document.addEventListener("visibilitychange",fuera);
+  location.href="fut27://jugar";
+  setTimeout(function(){removeEventListener("blur",fuera);document.removeEventListener("visibilitychange",fuera);
+   if(salio)abre('<h2>ABRIENDO FUT27</h2><p>EL JUEGO SE ESTA ABRIENDO EN TU PC.</p>');else descargar()},2500)})});
 
 </script>
 </body></html>
