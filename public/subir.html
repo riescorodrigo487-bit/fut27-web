@@ -20,35 +20,71 @@ p{font-size:clamp(16px,3vw,22px);line-height:1.35;color:#dbe8ff;margin-bottom:18
 .bt.otro{background:transparent;color:#fff;min-height:56px;font-size:clamp(16px,2.8vw,24px)}
 .bt:hover,.bt:focus-visible{transform:scale(1.02);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
 ol{text-align:left;font-size:clamp(15px,2.6vw,20px);line-height:1.5;color:#dbe8ff;margin:6px 0 0 1.3em}
+.zona{border:4px dashed rgba(238,244,255,.7);border-radius:28px;padding:22px 4%;margin:10px 0 6px;cursor:pointer}
+.zona.encima{border-color:#fff;background:rgba(255,255,255,.12)}
+input[type=password]{font:inherit;font-size:18px;width:100%;padding:12px 18px;border-radius:999px;border:3px solid #eef4ff;background:#fff;color:#0b1220;text-align:center;margin:4px 0 6px}
+.barra{height:26px;border-radius:999px;border:3px solid #eef4ff;overflow:hidden;margin:14px 0 6px;display:none}
+.barra i{display:block;height:100%;width:0;background:#eef4ff;transition:width .3s}
+.peq{font-size:clamp(13px,2.2vw,16px);color:#cfe0ff}.peq a{color:#fff}
+.bt[disabled]{opacity:.45;cursor:default;transform:none;box-shadow:none}
 </style>
 </head><body><main>
 <h1><img src="fut27_texto.png" alt="FUT27"></h1>
 <div class="caja">
  <h2>SUBIR EL JUEGO</h2>
  <p id="estado">COMPROBANDO...</p>
- <a class="bt" id="subir" href="#" target="_blank" rel="noopener">SUBIR EL ZIP</a>
- <ol>
-  <li>ARRASTRA EL ZIP DE FUT27 A LA CAJA "ATTACH BINARIES".</li>
-  <li>CUANDO ACABE DE SUBIR, PULSA "PUBLISH RELEASE".</li>
-  <li>LISTO: EL BOTON DESCARGAR DE LA WEB YA DA ESE ZIP.</li>
- </ol>
- <button class="bt otro" id="mirar" type="button">COMPROBAR OTRA VEZ</button>
+ <label class="zona" id="zona"><input type="file" id="archivo" accept=".zip,application/zip" hidden>
+  <p id="elegido" style="margin:0">PULSA AQUI O ARRASTRA EL ZIP DE FUT27</p></label>
+ <div id="pideClave">
+  <input type="password" id="clave" placeholder="TU CLAVE DE GITHUB" autocomplete="off" spellcheck="false">
+  <p class="peq">SOLO LA PRIMERA VEZ: SE GUARDA EN ESTE NAVEGADOR. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">CREAR CLAVE</a>
+   (REPOSITORIO FUT27-WEB, PERMISO "CONTENTS": READ AND WRITE)</p>
+ </div>
+ <div class="barra" id="barra"><i id="relleno"></i></div>
+ <button class="bt" id="subir" type="button" disabled>SUBIR</button>
+ <button class="bt otro" id="olvidar" type="button" hidden>CAMBIAR LA CLAVE</button>
  <a class="bt otro" href="./">VOLVER A LA WEB</a>
 </div>
 </main>
 <script>
-var REPO="riescorodrigo487-bit/fut27-web",$=function(i){return document.getElementById(i)};
-function dos(n){return(n<10?"0":"")+n}
-/* cada subida es una version nueva: la web siempre descarga la ultima */
-$("subir").addEventListener("click",function(){var d=new Date();
- var tag="fut27-"+d.getFullYear()+dos(d.getMonth()+1)+dos(d.getDate())+"-"+dos(d.getHours())+dos(d.getMinutes());
- this.href="https://github.com/"+REPO+"/releases/new?tag="+tag+"&title="+encodeURIComponent("FUT27 "+d.toLocaleDateString("es"))});
-function mirar(){$("estado").textContent="COMPROBANDO...";
- fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
- .then(function(j){var a=j&&(j.assets||[]).filter(function(x){return /\.zip$/i.test(x.name)})[0];
-  $("estado").innerHTML=a?'AHORA SE DESCARGA: <b>'+a.name.toUpperCase()+'</b> ('+Math.round(a.size/1048576)+' MB, '+new Date(a.updated_at).toLocaleDateString("es")+')'
-   :'TODAVIA NO HAY NINGUN ZIP SUBIDO.'})
- .catch(function(){$("estado").textContent="NO SE HA PODIDO COMPROBAR. PRUEBA OTRA VEZ."})}
-$("mirar").addEventListener("click",mirar);mirar();
+var REPO="riescorodrigo487-bit/fut27-web",SUBIDOR="https://fut27-subir.onrender.com",$=function(i){return document.getElementById(i)};
+var archivo=null,subiendo=false,K="fut27_clave";
+function clave(){return(localStorage.getItem(K)||$("clave").value||"").trim()}
+function pinta(){var g=!!localStorage.getItem(K);$("pideClave").hidden=g;$("olvidar").hidden=!g;
+ $("subir").disabled=subiendo||!archivo||!clave()}
+$("clave").addEventListener("input",pinta);
+$("olvidar").onclick=function(){localStorage.removeItem(K);$("clave").value="";pinta()};
+function elige(f){if(!f)return;if(!/\.zip$/i.test(f.name)){$("elegido").textContent="TIENE QUE SER UN ARCHIVO .ZIP";archivo=null}
+ else{archivo=f;$("elegido").textContent=f.name.toUpperCase()+" ("+Math.round(f.size/1048576)+" MB)"}pinta()}
+$("archivo").addEventListener("change",function(){elige(this.files[0])});
+var z=$("zona");["dragenter","dragover"].forEach(function(t){z.addEventListener(t,function(e){e.preventDefault();z.classList.add("encima")})});
+["dragleave","drop"].forEach(function(t){z.addEventListener(t,function(e){e.preventDefault();z.classList.remove("encima")})});
+z.addEventListener("drop",function(e){elige(e.dataTransfer.files[0])});
+function aviso(t){$("estado").textContent=t}
+function barra(p){$("barra").style.display="block";$("relleno").style.width=Math.round(p*100)+"%"}
+function pide(ruta,tok){return fetch(SUBIDOR+ruta,{method:"POST",headers:{Authorization:"Bearer "+tok}})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
+$("subir").onclick=function(){var tok=clave();if(!archivo||!tok)return;subiendo=true;pinta();
+ aviso("CONECTANDO... (LA PRIMERA VEZ PUEDE TARDAR UN MINUTO)");
+ fetch(SUBIDOR+"/").then(function(){return pide("/comprobar",tok)}).then(function(){
+  localStorage.setItem(K,tok);pinta();
+  return new Promise(function(ok,mal){var x=new XMLHttpRequest();
+   x.open("POST",SUBIDOR+"/subir?nombre="+encodeURIComponent(archivo.name));
+   x.setRequestHeader("Authorization","Bearer "+tok);x.setRequestHeader("Content-Type","application/zip");
+   x.upload.onprogress=function(e){if(e.lengthComputable){barra(e.loaded/e.total);
+    aviso("SUBIENDO... "+Math.round(e.loaded/1048576)+" DE "+Math.round(e.total/1048576)+" MB. NO CIERRES ESTA PAGINA.")}};
+   x.upload.onload=function(){aviso("TERMINANDO EN GITHUB...")};
+   x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}
+    if(x.status==200)ok(j);else mal(new Error(j.error||("ERROR "+x.status)))};
+   x.onerror=function(){mal(new Error("SE HA CORTADO LA CONEXION"))};x.send(archivo)})})
+ .then(function(j){barra(1);subiendo=false;archivo=null;$("elegido").textContent="PULSA AQUI O ARRASTRA EL ZIP DE FUT27";pinta();
+  aviso("LISTO: LA WEB YA DESCARGA "+j.nombre.toUpperCase()+" ("+j.mb+" MB).")})
+ .catch(function(e){subiendo=false;pinta();aviso(String(e.message||e).toUpperCase());
+  if(/CLAVE/.test(e.message)){localStorage.removeItem(K);pinta()}})};
+function mirar(){fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+ .then(function(j){if(subiendo)return;var a=j&&(j.assets||[]).filter(function(x){return /\.zip$/i.test(x.name)})[0];
+  aviso(a?"AHORA SE DESCARGA: "+a.name.toUpperCase()+" ("+Math.round(a.size/1048576)+" MB, "+new Date(a.updated_at).toLocaleDateString("es")+")"
+   :"TODAVIA NO HAY NINGUN ZIP SUBIDO.")}).catch(function(){})}
+mirar();pinta();fetch(SUBIDOR+"/").catch(function(){});  /* despierta el servicio mientras eliges el zip */
 </script>
 </body></html>

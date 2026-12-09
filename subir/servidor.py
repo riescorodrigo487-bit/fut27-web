@@ -1,0 +1,154 @@
+"""FUT27: recibe el zip del juego desde fut27.onrender.com/subir.html y lo publica en GitHub Releases.
+
+GitHub no deja subir archivos desde una pagina web (uploads.github.com no admite CORS), asi que la pagina
+se lo manda a este servicio y este se lo pasa a GitHub tal cual, a trozos (no guarda nada).
+La clave la pone el dueno en la pagina: un token de GitHub con permiso de escritura en el repo de la web.
+
+  python subir/servidor.py          (Render pone PORT)
+"""
+import http.client
+import json
+import os
+import time
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+REPO = os.environ.get('REPO', 'riescorodrigo487-bit/fut27-web')
+API = os.environ.get('API_GITHUB', 'https://api.github.com')
+ORIGENES = ('https://fut27.onrender.com', 'http://127.0.0.1:8771', 'http://localhost:8771')
+MAX = 2 * 1024 ** 3 - 1          # GitHub: hasta 2 GB por archivo
+TROZO = 1024 * 1024
+
+
+def conexion(url, timeout=60):
+    u = urllib.parse.urlsplit(url)
+    c = (http.client.HTTPSConnection if u.scheme == 'https' else http.client.HTTPConnection)(u.netloc, timeout=timeout)
+    return c, (u.path or '/') + ('?' + u.query if u.query else '')
+
+
+def github(metodo, url, token, cuerpo=None):
+    c, ruta = conexion(url if url.startswith('http') else API + url)
+    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
+    c.request(metodo, ruta, body=datos, headers={
+        'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'User-Agent': 'fut27-subir',
+        'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json'})
+    r = c.getresponse()
+    txt = r.read()
+    c.close()
+    return r.status, (json.loads(txt) if txt.strip() else {})
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def cors(self):
+        o = self.headers.get('Origin', '')
+        if o in ORIGENES:
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Max-Age', '86400')
+
+    def responde(self, codigo, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(codigo)
+        self.cors()
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(b)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors()
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    def do_GET(self):
+        self.responde(200, {'ok': True, 'repo': REPO})
+
+    def token(self):
+        a = self.headers.get('Authorization', '')
+        return a[7:].strip() if a.lower().startswith('bearer ') else ''
+
+    def do_POST(self):
+        ruta = urllib.parse.urlsplit(self.path)
+        tok = self.token()
+        n = int(self.headers.get('Content-Length') or 0)
+        if not tok:
+            self.descarta(n)
+            return self.responde(401, {'error': 'FALTA LA CLAVE'})
+        if ruta.path == '/comprobar':          # la clave vale y puede escribir en el repo?
+            self.descarta(n)
+            st, j = github('GET', '/repos/' + REPO, tok)
+            if st != 200 or not (j.get('permissions') or {}).get('push'):
+                time.sleep(1)
+                return self.responde(403, {'error': 'LA CLAVE NO VALE O NO PUEDE ESCRIBIR EN LA WEB'})
+            return self.responde(200, {'ok': True})
+        if ruta.path != '/subir':
+            self.descarta(n)
+            return self.responde(404, {'error': 'no existe'})
+        nombre = os.path.basename(urllib.parse.parse_qs(ruta.query).get('nombre', ['FUT27.zip'])[0]) or 'FUT27.zip'
+        if not nombre.lower().endswith('.zip') or n <= 0 or n > MAX:
+            self.descarta(n)
+            return self.responde(400, {'error': 'TIENE QUE SER UN ZIP DE MENOS DE 2 GB'})
+        # 1) version en borrador (la web no la ve hasta que el zip este entero)
+        ahora = time.gmtime()
+        tag = time.strftime('fut27-%Y%m%d-%H%M%S', ahora)
+        st, rel = github('POST', '/repos/%s/releases' % REPO, tok,
+                         {'tag_name': tag, 'name': time.strftime('FUT27 %d/%m/%Y', ahora), 'draft': True,
+                          'body': 'Subido desde fut27.onrender.com/subir.html'})
+        if st != 201:
+            self.descarta(n)
+            return self.responde(403 if st in (401, 403, 404) else 502,
+                                 {'error': 'GITHUB NO DEJA CREAR LA VERSION (%s)' % rel.get('message', st)})
+        try:
+            # 2) el zip, a trozos segun llega
+            subida = rel['upload_url'].split('{')[0] + '?name=' + urllib.parse.quote(nombre)
+            c, rp = conexion(subida, timeout=600)
+            c.putrequest('POST', rp)
+            for k, v in (('Authorization', 'Bearer ' + tok), ('Content-Type', 'application/zip'),
+                         ('Content-Length', str(n)), ('Accept', 'application/vnd.github+json'),
+                         ('User-Agent', 'fut27-subir'), ('X-GitHub-Api-Version', '2022-11-28')):
+                c.putheader(k, v)
+            c.endheaders()
+            falta = n
+            while falta:
+                b = self.rfile.read(min(TROZO, falta))
+                if not b:
+                    raise IOError('la subida se corto')
+                c.send(b)
+                falta -= len(b)
+            r = c.getresponse()
+            asset = json.loads(r.read() or b'{}')
+            c.close()
+            if r.status != 201:
+                raise IOError(asset.get('message', r.status))
+            # 3) publicarla: desde ahora DESCARGAR da este zip
+            st, pub = github('PATCH', '/repos/%s/releases/%d' % (REPO, rel['id']), tok, {'draft': False, 'make_latest': 'true'})
+            if st != 200:
+                raise IOError(pub.get('message', st))
+        except Exception as e:
+            github('DELETE', '/repos/%s/releases/%d' % (REPO, rel['id']), tok)
+            self.close_connection = True
+            return self.responde(502, {'error': 'NO SE HA PODIDO SUBIR: %s' % str(e).upper()})
+        return self.responde(200, {'ok': True, 'nombre': nombre, 'mb': round(n / 1048576),
+                                   'url': asset.get('browser_download_url')})
+
+    def descarta(self, n):
+        while n > 0:
+            b = self.rfile.read(min(TROZO, n))
+            if not b:
+                break
+            n -= len(b)
+
+    def log_message(self, fmt, *a):
+        print('%s %s' % (self.address_string(), fmt % a), flush=True)
+
+
+if __name__ == '__main__':
+    puerto = int(os.environ.get('PORT', '10000'))
+    print('FUT27 subir en el puerto', puerto, flush=True)
+    ThreadingHTTPServer(('0.0.0.0', puerto), Handler).serve_forever()
