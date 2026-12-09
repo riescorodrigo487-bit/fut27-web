@@ -27,7 +27,7 @@
 html,body{min-height:100%;overflow-x:hidden}
 body{background:radial-gradient(ellipse at 50% 110%,#2a7cc4 0%,#1a5aa8 35%,#0f3f8a 70%,#0b2f6e 100%) fixed;color:#fff;font-family:Manga,"Comic Sans MS",cursive;display:flex;justify-content:center}
 main{width:100%;max-width:980px;min-width:0;padding:5vh 5vw 4vh;display:flex;flex-direction:column;align-items:center}
-header{width:100%;display:flex;align-items:center;justify-content:center;gap:4%;margin-bottom:5vh}
+header{width:100%;display:flex;align-items:center;justify-content:center;gap:4%;margin:4vh 0 9vh}
 h1{flex:0 1 60%;min-width:0;line-height:0}
 h1 img{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
 .rd{flex:0 0 auto;text-align:center;line-height:1;transform:skewX(-10deg)}
@@ -35,13 +35,18 @@ h1 img{width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,20,70,.45))}
 .rd i{display:block;font-style:normal;font-size:clamp(12px,2.2vw,21px);letter-spacing:3px;margin-top:-2px}
 .circulo{flex:0 0 auto;width:clamp(60px,11vw,105px)}
 .circulo img{width:100%;height:auto;display:block}
-.video{width:58%;min-width:260px;aspect-ratio:16/9;border:4px solid #e9f1ff;box-shadow:0 8px 0 rgba(255,255,255,.18),0 0 30px rgba(140,190,255,.25);position:relative;overflow:hidden;background:rgba(10,40,110,.35);margin-bottom:6vh}
-.video video{width:100%;height:100%;object-fit:cover;display:block}
-.video .aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,4vw,40px);letter-spacing:2px;color:#0b1c3d;text-align:center}
 .bt{display:flex;align-items:center;justify-content:center;width:86%;min-height:clamp(64px,12vw,140px);border-radius:999px;font-size:clamp(20px,6.2vw,62px);letter-spacing:clamp(0px,.3vw,2px);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-bottom:4vh;text-align:center;padding:0 4%}
 .bt:hover,.bt:focus-visible{transform:scale(1.03);box-shadow:0 0 28px rgba(200,225,255,.55);outline:none}
 .descargar{color:#fff;border:6px solid #eef4ff;background:rgba(255,255,255,.04);box-shadow:0 6px 0 rgba(255,255,255,.15)}
 .navegador{color:#0b1220;background:#fff;border:6px solid #fff;width:88%}
+.capa{position:fixed;inset:0;background:rgba(4,16,44,.72);display:none;align-items:center;justify-content:center;padding:5vw;z-index:9}
+.capa.si{display:flex}
+.panel{background:#0f3f8a;border:5px solid #eef4ff;border-radius:28px;max-width:620px;width:100%;padding:28px 26px 24px;text-align:center;box-shadow:0 0 40px rgba(140,190,255,.35)}
+.panel h2{font-weight:normal;font-size:clamp(24px,5vw,40px);margin-bottom:12px}
+.panel p{font-size:clamp(16px,3.4vw,22px);line-height:1.35;color:#dbe8ff;margin-bottom:16px}
+.panel input{font:inherit;font-size:20px;width:100%;padding:10px 16px;border-radius:999px;border:3px solid #eef4ff;background:#fff;color:#0b1220;text-align:center;margin-bottom:14px}
+.panel button,.panel a.ir{font:inherit;font-size:clamp(18px,3.6vw,26px);cursor:pointer;border-radius:999px;padding:10px 28px;margin:4px;border:4px solid #fff;background:#fff;color:#0b1220;text-decoration:none;display:inline-block}
+.panel button.cerrar{background:transparent;color:#fff}
 footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;color:#a9c4ec;text-align:center;margin-top:2vh}
 </style></head>
 <body>
@@ -52,27 +57,52 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
   <div class="circulo"><img src="logo.png" alt="Logo de FUT27" width="256" height="256"></div>
  </header>
 
- <div class="video" id="video">
-  <video src="video.webm" poster="video_portada.jpg" controls playsinline preload="metadata"></video>
-  <div class="aviso" id="avisoVideo">COMO SE JUEGA</div>
- </div>
 
- <a class="bt descargar" href="#video">DESCARGAR FUT 27</a>
- <a class="bt navegador" href="#video">JUGAR EN EL NAVEGADOR</a>
+ <a class="bt descargar" id="descargar" href="#descargar">DESCARGAR FUT 27</a>
+ <a class="bt navegador" id="jugar" href="http://127.0.0.1:27027/" >JUGAR EN EL NAVEGADOR</a>
+
+ <div class="capa" id="capa" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
  <footer>FUT27 es un juego de fútbol de RD Games hecho sobre el motor libre Google Research Football (Apache 2.0).<br>Letras: Manga Temple (Blambot) y Exo 2 (SIL Open Font License).</footer>
 </main>
 <script>
-/* si hay video.mp4 se ve el video; si no, solo el marco con el aviso */
-var v=document.querySelector("#video video"),a=document.getElementById("avisoVideo");
-v.addEventListener("loadeddata",function(){a.remove()});
-v.addEventListener("error",function(){v.remove()});
-/* los videos grabados en el navegador no traen la duracion: se busca saltando al final */
-v.addEventListener("loadedmetadata",function(){if(v.duration!==Infinity)return;
- var f=function(){if(v.duration===Infinity)return;v.removeEventListener("durationchange",f);v.currentTime=0};
- v.addEventListener("durationchange",f);v.currentTime=1e7});
-/* los botones llevan al video que explica como entrar y como se juega */
-document.querySelectorAll('a[href="#video"]').forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();
- document.getElementById("video").scrollIntoView({behavior:"smooth",block:"center"});if(v.isConnected){v.currentTime=0;v.play().catch(function(){})}})});
+/* que aparato es: cambia el boton de descarga */
+function plataforma(){var ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";
+ if(/android/i.test(ua))return"ANDROID";
+ if(/iphone|ipad|ipod/i.test(ua)||(/mac/i.test(p)&&navigator.maxTouchPoints>1))return"IPHONE";
+ if(/win/i.test(p)||/windows/i.test(ua))return"WINDOWS";
+ if(/mac/i.test(p))return"MAC";
+ if(/linux|cros/i.test(p+ua))return"LINUX";return"PC"}
+var PLAT=plataforma(),MOVIL=PLAT=="ANDROID"||PLAT=="IPHONE";
+var bD=document.getElementById("descargar"),bJ=document.getElementById("jugar"),capa=document.getElementById("capa"),panel=document.getElementById("panel");
+bD.textContent=PLAT=="PC"?"DESCARGAR FUT 27":"DESCARGAR PARA "+PLAT;
+if(MOVIL)bJ.textContent="JUGAR DESDE EL MOVIL";
+function abre(h){panel.innerHTML=h+'<br><button class="cerrar" type="button">CERRAR</button>';capa.classList.add("si");
+ panel.querySelector(".cerrar").onclick=cierra;var f=panel.querySelector("input,button,a");f&&f.focus()}
+function cierra(){capa.classList.remove("si")}
+capa.addEventListener("click",function(e){if(e.target==capa)cierra()});
+document.addEventListener("keydown",function(e){if(e.key=="Escape")cierra()});
+/* descargar: el zip para Windows si esta subido a la web */
+var JUEGO="http://127.0.0.1:27027/";
+var ZIP="descargas/FUT27_Windows.zip";
+bD.addEventListener("click",function(e){e.preventDefault();
+ if(PLAT=="WINDOWS"||PLAT=="PC"){fetch(ZIP,{method:"HEAD"}).then(function(r){
+   if(r.ok){location.href=ZIP;return}
+   abre('<h2>DESCARGAR PARA WINDOWS</h2><p>LA DESCARGA SE ESTA PREPARANDO. VUELVE PRONTO A ESTA PAGINA.</p>')
+  }).catch(function(){abre('<h2>SIN CONEXION</h2><p>NO SE HA PODIDO COMPROBAR LA DESCARGA. PRUEBA OTRA VEZ.</p>')});return}
+ abre('<h2>FUT27 ES PARA PC</h2><p>EL JUEGO FUNCIONA EN ORDENADORES CON WINDOWS.'+(MOVIL?' CON ESTE '+(PLAT=="IPHONE"?"IPHONE":"MOVIL")+' PUEDES JUGAR COMO MANDO: PULSA "JUGAR DESDE EL MOVIL".':' ENTRA DESDE UN PC CON WINDOWS PARA DESCARGARLO.')+'</p>')});
+/* jugar: en el PC abre el juego (su menu va en el navegador); en el movil, el mando */
+bJ.addEventListener("click",function(e){
+ e.preventDefault();
+ if(!MOVIL){bJ.textContent="BUSCANDO FUT27...";
+  var t=new AbortController(),r=setTimeout(function(){t.abort()},2500);
+  fetch(JUEGO+"api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:t.signal}).then(function(){location.href=JUEGO})
+  .catch(function(){abre('<h2>ABRE FUT27 EN TU PC</h2><p>'+(PLAT=="WINDOWS"?'EL MENU DEL JUEGO SE ABRE AQUI, EN EL NAVEGADOR, CUANDO FUT27 ESTA ENCENDIDO. ABRELO CON EL ACCESO FUT27 Y PULSA OTRA VEZ. SI NO LO TIENES, PULSA DESCARGAR.':'FUT27 FUNCIONA EN PC CON WINDOWS. ABRELO ALLI Y SU MENU SALE EN EL NAVEGADOR.')+'</p><button id="otra" type="button">PROBAR OTRA VEZ</button>');
+   document.getElementById("otra").onclick=function(){cierra();bJ.click()}})
+  .finally(function(){clearTimeout(r);bJ.textContent="JUGAR EN EL NAVEGADOR"});return}
+ abre('<h2>JUGAR DESDE EL MOVIL</h2><p>EN EL PC: ONLINE &gt; AMISTOSO. ESCRIBE AQUI LA DIRECCION QUE SALE (MISMA WI-FI).</p><input id="ip" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"><br><button id="ir" type="button">ENTRAR</button>');
+ var ip=document.getElementById("ip"),ir=function(){var t=ip.value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  if(!/^[\w.-]+(:\d+)?$/.test(t)){ip.focus();return}if(!/:\d+$/.test(t))t+=":27027";location.href="http://"+t+"/mando.html?j=2"};
+ document.getElementById("ir").onclick=ir;ip.onkeydown=function(k){if(k.key=="Enter")ir()}});
 </script>
 </body></html>
