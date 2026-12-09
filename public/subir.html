@@ -68,9 +68,9 @@ function pide(ruta,tok){return fetch(SUBIDOR+ruta,{method:"POST",headers:{Author
 $("subir").onclick=function(){var tok=clave();if(!archivo||!tok)return;subiendo=true;pinta();
  aviso("CONECTANDO... (LA PRIMERA VEZ PUEDE TARDAR UN MINUTO)");
  fetch(SUBIDOR+"/").then(function(){return pide("/comprobar",tok)}).then(function(){
-  localStorage.setItem(K,tok);pinta();
+  localStorage.setItem(K,tok);pinta();aviso("PREPARANDO LA VERSION EN GITHUB...");return pide("/preparar",tok)}).then(function(v){
   return new Promise(function(ok,mal){var x=new XMLHttpRequest();
-   x.open("POST",SUBIDOR+"/subir?nombre="+encodeURIComponent(archivo.name));
+   x.open("POST",SUBIDOR+"/subir?id="+v.id+"&nombre="+encodeURIComponent(archivo.name));
    x.setRequestHeader("Authorization","Bearer "+tok);x.setRequestHeader("Content-Type","application/zip");
    x.upload.onprogress=function(e){if(e.lengthComputable){barra(e.loaded/e.total);
     aviso("SUBIENDO... "+Math.round(e.loaded/1048576)+" DE "+Math.round(e.total/1048576)+" MB. NO CIERRES ESTA PAGINA.")}};
@@ -81,7 +81,7 @@ $("subir").onclick=function(){var tok=clave();if(!archivo||!tok)return;subiendo=
  .then(function(j){barra(1);subiendo=false;archivo=null;$("elegido").textContent="PULSA AQUI O ARRASTRA EL ZIP DE FUT27";pinta();
   aviso("LISTO: LA WEB YA DESCARGA "+j.nombre.toUpperCase()+" ("+j.mb+" MB).")})
  .catch(function(e){subiendo=false;pinta();aviso(String(e.message||e).toUpperCase());
-  if(/CLAVE/.test(e.message)){localStorage.removeItem(K);pinta()}})};
+  if(/LA CLAVE NO VALE/.test(e.message)){localStorage.removeItem(K);pinta()}})};
 function mirar(){fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
  .then(function(j){if(subiendo)return;var a=j&&(j.assets||[]).filter(function(x){return /\.zip$/i.test(x.name)})[0];
   aviso(a?"AHORA SE DESCARGA: "+a.name.toUpperCase()+" ("+Math.round(a.size/1048576)+" MB, "+new Date(a.updated_at).toLocaleDateString("es")+")"

@@ -87,27 +87,34 @@ class Handler(BaseHTTPRequestHandler):
                 time.sleep(1)
                 return self.responde(403, {'error': 'LA CLAVE NO VALE O NO PUEDE ESCRIBIR EN LA WEB'})
             return self.responde(200, {'ok': True})
+        if ruta.path == '/preparar':           # 1) version en borrador ANTES de mandar el zip: si GitHub no deja, se sabe ya
+            self.descarta(n)
+            ahora = time.gmtime()
+            st, rel = github('POST', '/repos/%s/releases' % REPO, tok,
+                             {'tag_name': time.strftime('fut27-%Y%m%d-%H%M%S', ahora),
+                              'name': time.strftime('FUT27 %d/%m/%Y', ahora), 'draft': True,
+                              'body': 'Subido desde fut27.onrender.com/subir.html'})
+            if st != 201:
+                print('GitHub no deja crear la version: %s %s' % (st, rel.get('message')), flush=True)
+                return self.responde(403, {'error': 'GITHUB NO DEJA CREAR LA VERSION: %s' % str(rel.get('message', st)).upper()})
+            return self.responde(200, {'id': rel['id']})
         if ruta.path != '/subir':
             self.descarta(n)
             return self.responde(404, {'error': 'no existe'})
-        nombre = os.path.basename(urllib.parse.parse_qs(ruta.query).get('nombre', ['FUT27.zip'])[0]) or 'FUT27.zip'
-        if not nombre.lower().endswith('.zip') or n <= 0 or n > MAX:
+        q = urllib.parse.parse_qs(ruta.query)
+        nombre = os.path.basename(q.get('nombre', ['FUT27.zip'])[0]) or 'FUT27.zip'
+        if not nombre.lower().endswith('.zip') or n <= 0 or n > MAX or not q.get('id', [''])[0].isdigit():
             self.descarta(n)
             return self.responde(400, {'error': 'TIENE QUE SER UN ZIP DE MENOS DE 2 GB'})
-        # 1) version en borrador (la web no la ve hasta que el zip este entero)
-        ahora = time.gmtime()
-        tag = time.strftime('fut27-%Y%m%d-%H%M%S', ahora)
-        st, rel = github('POST', '/repos/%s/releases' % REPO, tok,
-                         {'tag_name': tag, 'name': time.strftime('FUT27 %d/%m/%Y', ahora), 'draft': True,
-                          'body': 'Subido desde fut27.onrender.com/subir.html'})
-        if st != 201:
+        st, rel = github('GET', '/repos/%s/releases/%s' % (REPO, q['id'][0]), tok)
+        if st != 200 or not rel.get('draft'):
             self.descarta(n)
-            return self.responde(403 if st in (401, 403, 404) else 502,
-                                 {'error': 'GITHUB NO DEJA CREAR LA VERSION (%s)' % rel.get('message', st)})
+            return self.responde(400, {'error': 'LA VERSION PREPARADA YA NO EXISTE. PRUEBA OTRA VEZ.'})
+        rid = int(q['id'][0])
+        subida = (rel.get('upload_url') or 'https://uploads.github.com/repos/%s/releases/%d/assets' % (REPO, rid)).split('{')[0]
         try:
             # 2) el zip, a trozos segun llega
-            subida = rel['upload_url'].split('{')[0] + '?name=' + urllib.parse.quote(nombre)
-            c, rp = conexion(subida, timeout=600)
+            c, rp = conexion(subida + '?name=' + urllib.parse.quote(nombre), timeout=600)
             c.putrequest('POST', rp)
             for k, v in (('Authorization', 'Bearer ' + tok), ('Content-Type', 'application/zip'),
                          ('Content-Length', str(n)), ('Accept', 'application/vnd.github+json'),
@@ -127,11 +134,12 @@ class Handler(BaseHTTPRequestHandler):
             if r.status != 201:
                 raise IOError(asset.get('message', r.status))
             # 3) publicarla: desde ahora DESCARGAR da este zip
-            st, pub = github('PATCH', '/repos/%s/releases/%d' % (REPO, rel['id']), tok, {'draft': False, 'make_latest': 'true'})
+            st, pub = github('PATCH', '/repos/%s/releases/%d' % (REPO, rid), tok, {'draft': False, 'make_latest': 'true'})
             if st != 200:
                 raise IOError(pub.get('message', st))
         except Exception as e:
-            github('DELETE', '/repos/%s/releases/%d' % (REPO, rel['id']), tok)
+            print('Subida fallida: %s' % e, flush=True)
+            github('DELETE', '/repos/%s/releases/%d' % (REPO, rid), tok)
             self.close_connection = True
             return self.responde(502, {'error': 'NO SE HA PODIDO SUBIR: %s' % str(e).upper()})
         return self.responde(200, {'ok': True, 'nombre': nombre, 'mb': round(n / 1048576),
