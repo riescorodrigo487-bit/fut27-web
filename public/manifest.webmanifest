@@ -1,0 +1,16 @@
+{
+ "name": "FUT27",
+ "short_name": "FUT27",
+ "description": "Juega a FUT27 en el móvil: el móvil es la pantalla y el mando del FUT27 de tu PC.",
+ "lang": "es",
+ "start_url": "/?app=movil",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0f3f8a",
+ "theme_color": "#0b3d8c",
+ "icons": [
+  {"src": "icono192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+  {"src": "icono512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ]
+}
