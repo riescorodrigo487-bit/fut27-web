@@ -6,9 +6,11 @@ La clave la pone el dueno en la pagina: un token de GitHub con permiso de escrit
 
   python subir/servidor.py          (Render pone PORT)
 """
+import hashlib
 import http.client
 import json
 import os
+import re
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +20,24 @@ API = os.environ.get('API_GITHUB', 'https://api.github.com')
 ORIGENES = ('https://fut27.onrender.com', 'http://127.0.0.1:8771', 'http://localhost:8771')
 MAX = 2 * 1024 ** 3 - 1          # GitHub: hasta 2 GB por archivo
 TROZO = 1024 * 1024
+
+# ---- tunel: por donde se llega al PC de FUT27 (lo manda el PC firmado; JUGAR en la web lo lee) ----
+PUBLICA_N = '91bcc0c41598568b6eab8f4d815540a60a5b9353844ef6e0fd4c35562eb434869ef3c24a38b1e9c32252602e2bc216d1142132a2a7fefad3360a756600dca7bac9164faa60091819488def5a8dcc2403a7ffb0b312b034eae7f0e76811d15119c73e51be9e1fb65683231a4cd7fb1ab194380549e03b6b588d14011b7432aed98ae9ebf843cc03f1d766b29088999b7658553bc65352d6a5e803bcce4da3c32836b230f515050bde139ecde1da402a7ef7caa82bb4d17efa2661767ef5f400065bd4f586b2f8632f2c761840350174b0924562fec58aaa2cdb59b8e4e4c33087ad26954804c599c9441a26f0c8b1faef1b6779ae1aa4da599c56a8729d5168e1'
+PUBLICA_E = 65537
+DIGEST = bytes.fromhex('3031300d060960864801650304020105000420')
+TUNEL = {'url': None, 'visto': 0}
+URL_TUNEL = re.compile(r'^https://[a-z0-9-]+\.trycloudflare\.com$')
+
+
+def firma_buena(texto, firma_hex):
+    n = int(PUBLICA_N, 16)
+    L = (n.bit_length() + 7) // 8
+    try:
+        em = pow(int(firma_hex, 16), PUBLICA_E, n).to_bytes(L, 'big')
+    except (ValueError, OverflowError):
+        return False
+    t = DIGEST + hashlib.sha256(texto.encode()).digest()
+    return em == b'\x00\x01' + b'\xff' * (L - len(t) - 3) + b'\x00' + t
 
 
 def conexion(url, timeout=60):
@@ -67,7 +87,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if urllib.parse.urlsplit(self.path).path == '/tunel':
+            hace = int(time.time() - TUNEL['visto'])
+            vivo = TUNEL['url'] and hace < 600
+            return self.responde(200, {'url': TUNEL['url'] if vivo else None, 'hace': hace if vivo else None})
         self.responde(200, {'ok': True, 'repo': REPO})
+
+    def tunel(self, n):
+        try:
+            j = json.loads(self.rfile.read(n) if 0 < n < 8192 else b'')
+            datos = j['datos']
+            d = json.loads(datos)
+        except Exception:
+            return self.responde(400, {'error': 'mal'})
+        if not firma_buena(datos, str(j.get('firma', ''))) or not URL_TUNEL.match(str(d.get('url', '')))                 or abs(time.time() - float(d.get('t', 0))) > 300:
+            time.sleep(1)
+            return self.responde(403, {'error': 'firma'})
+        TUNEL['url'], TUNEL['visto'] = d['url'], time.time()
+        return self.responde(200, {'ok': True})
 
     def token(self):
         a = self.headers.get('Authorization', '')
@@ -77,6 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         ruta = urllib.parse.urlsplit(self.path)
         tok = self.token()
         n = int(self.headers.get('Content-Length') or 0)
+        if ruta.path == '/tunel':
+            return self.tunel(n)
         if not tok:
             self.descarta(n)
             return self.responde(401, {'error': 'FALTA LA CLAVE'})
