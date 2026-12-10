@@ -37,16 +37,19 @@ a,button{font:inherit;font-size:clamp(18px,3.6vw,26px);padding:10px 34px;border-
 var SERVICIO="https://fut27-subir.onrender.com/tunel";
 var $=function(i){return document.getElementById(i)};
 function estado(t,p,fin){$("t").textContent=t;$("p").textContent=p;$("barra").hidden=!!fin;$("bts").hidden=!fin}
-function conectar(){estado("CONECTANDO CON FUT27...","EL PARTIDO SE JUEGA EN EL PC DE FUT27 Y LO VES AQUÍ EN DIRECTO.");
+function conectar(){buscar(0)}
+function buscar(intento){if(!intento)estado("CONECTANDO CON FUT27...","EL PARTIDO SE JUEGA EN EL PC DE FUT27 Y LO VES AQUÍ EN DIRECTO.");
  var lento=setTimeout(function(){estado("DESPERTANDO EL SERVIDOR...","LA PRIMERA VEZ PUEDE TARDAR HASTA UN MINUTO.")},5000);
  var corte=new AbortController(),t=setTimeout(function(){corte.abort()},90000);
  fetch(SERVICIO+"?w="+Date.now(),{cache:"no-store",signal:corte.signal}).then(function(r){return r.json()}).then(function(j){
   clearTimeout(lento);clearTimeout(t);
-  if(!j||!j.url)return estado("FUT27 ESTÁ APAGADO","AHORA MISMO EL PC DE FUT27 NO ESTÁ ENCENDIDO. PRUEBA MÁS TARDE.",true);
+  /* el servidor se acaba de despertar: el PC le avisa cada minuto, asi que se espera un poco antes de decir que esta apagado */
+  if(j&&!j.url&&j.despierto<75&&intento<20){estado("BUSCANDO EL PC DE FUT27...","UN MOMENTO...");return setTimeout(function(){buscar(intento+1)},5000)}
+  if(!j||!j.url||!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.url))return estado("FUT27 ESTÁ APAGADO","AHORA MISMO EL PC DE FUT27 NO ESTÁ ENCENDIDO. PRUEBA MÁS TARDE.",true);
   estado("ENTRANDO EN FUT27...","");
   /* comprobar que el PC responde antes de ir (si se acaba de apagar, avisar) */
   var c2=new AbortController(),t2=setTimeout(function(){c2.abort()},15000);
-  fetch(j.url+"/api/ping?w="+Date.now(),{mode:"no-cors",cache:"no-store",signal:c2.signal}).then(function(){clearTimeout(t2);location.replace(j.url+"/index.html")},
+  fetch(j.url+"/api/ping?w="+Date.now(),{cache:"no-store",signal:c2.signal}).then(function(r){if(!r.ok)throw 0;clearTimeout(t2);location.replace(j.url+"/index.html")}).catch(
    function(){clearTimeout(t2);estado("FUT27 NO RESPONDE","EL PC DE FUT27 NO CONTESTA. PRUEBA OTRA VEZ EN UN MOMENTO.",true)})
  }).catch(function(){clearTimeout(lento);clearTimeout(t);estado("SIN CONEXIÓN","NO SE PUDO CONTACTAR CON FUT27. MIRA TU INTERNET Y PRUEBA OTRA VEZ.",true)})}
 $("otra").onclick=conectar;

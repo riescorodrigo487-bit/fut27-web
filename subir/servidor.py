@@ -26,6 +26,7 @@ PUBLICA_N = '91bcc0c41598568b6eab8f4d815540a60a5b9353844ef6e0fd4c35562eb434869ef
 PUBLICA_E = 65537
 DIGEST = bytes.fromhex('3031300d060960864801650304020105000420')
 TUNEL = {'url': None, 'visto': 0}
+ARRANQUE = time.time()
 URL_TUNEL = re.compile(r'^https://[a-z0-9-]+\.trycloudflare\.com$')
 
 
@@ -89,8 +90,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if urllib.parse.urlsplit(self.path).path == '/tunel':
             hace = int(time.time() - TUNEL['visto'])
-            vivo = TUNEL['url'] and hace < 600
-            return self.responde(200, {'url': TUNEL['url'] if vivo else None, 'hace': hace if vivo else None})
+            vivo = TUNEL['url'] and hace < 180
+            return self.responde(200, {'url': TUNEL['url'] if vivo else None, 'hace': hace if vivo else None,
+                                        'despierto': int(time.time() - ARRANQUE)})
         self.responde(200, {'ok': True, 'repo': REPO})
 
     def tunel(self, n):
