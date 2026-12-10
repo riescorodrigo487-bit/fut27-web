@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FUT27 · Juego de fútbol para PC · RD Games</title>
-<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds y futsal. Juega en el navegador del móvil o del PC, o descárgalo.">
+<meta name="description" content="FUT27 de RD Games: juego de fútbol para PC con Ultimate Team, rankeds y futsal. Descárgalo en tu PC y juega también en el móvil escaneando un código.">
 <meta name="keywords" content="FUT27, FUT 27, RD Games, juego de futbol, futbol PC, ultimate team, futsal">
 <meta name="theme-color" content="#0b3d8c">
 <meta name="robots" content="index,follow">
@@ -74,6 +74,7 @@ footer{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6;co
    <div class="fila">
     <a class="bt jugar" id="jugarMovil" href="jugar.html">JUGAR EN EL NAVEGADOR</a>
     <a class="bt descargar" id="bajarMovil" href="#movil">DESCARGAR EN EL MOVIL</a>
+    <a class="bt jugar" id="comoMovil" href="#comomovil">JUGAR CON TU PC</a>
    </div>
   </section>
   <section class="zona" id="zonaPC">
@@ -127,6 +128,11 @@ $("bajarMovil").addEventListener("click",function(e){e.preventDefault();
  if(avisoInstalar){avisoInstalar.prompt();avisoInstalar.userChoice.finally(function(){avisoInstalar=null});return}
  if(PLAT=="IPHONE"){abre('<h2>DESCARGAR EN EL IPHONE</h2><p>EN SAFARI PULSA COMPARTIR (EL CUADRADO CON LA FLECHA) Y LUEGO "ANADIR A PANTALLA DE INICIO".</p>');return}
  abre('<h2>DESCARGAR EN EL MOVIL</h2><p>EN EL MENU DEL NAVEGADOR (LOS TRES PUNTOS) PULSA "INSTALAR APLICACION" O "ANADIR A PANTALLA DE INICIO".</p>')});
+
+/* ---------- MOVIL: jugar con tu propio PC (el PC mueve el juego; el movil es pantalla y mando) ---------- */
+var COMO_MOVIL='<h2>JUGAR EN EL MOVIL CON TU PC</h2><p>1. DESCARGA FUT27 EN TU PC CON WINDOWS Y ABRELO.</p><p>2. EN EL MENU PULSA <b>M | JUGAR EN EL MOVIL</b> (O AJUSTES &gt; JUGAR EN EL MOVIL).</p><p>3. ESCANEA EL CODIGO CON LA CAMARA DEL MOVIL. EL MOVIL SERA TU PANTALLA Y TU MANDO.</p><p style="font-size:20px">EN CASA: EL CODIGO DE LA IZQUIERDA (MISMA WI-FI). FUERA DE CASA: PULSA EL DE LA DERECHA Y ESCANEALO.</p>';
+$("comoMovil").addEventListener("click",function(e){e.preventDefault();abre(COMO_MOVIL)});
+if(location.hash=="#comomovil")abre(COMO_MOVIL);
 
 /* ---------- PC: descargar = el zip que subas a GitHub (Releases del repo de la web; el mas nuevo manda) ---------- */
 var REPO="riescorodrigo487-bit/fut27-web";
