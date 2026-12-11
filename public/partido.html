@@ -9,10 +9,23 @@
  @font-face{font-family:manga;src:url(web/fuentes/manga.ttf)}
  html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:manga,system-ui,sans-serif;
    -webkit-user-select:none;user-select:none;touch-action:none}
- /* el partido siempre en 16:9, lo mas grande que quepa; el HUD va encima a la misma escala */
- #juego{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);aspect-ratio:16/9;
-   container-type:inline-size;--u:calc(100cqw/1280)}
- #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+ /* el partido ocupa toda la pantalla con su forma (de 4:3 a 21:9, sin estirar); el HUD va encima a escala de 1280x720 */
+ #juego{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,237vh);height:min(100vh,75vw);
+   container-type:size;--u:min(calc(100cqw/1280),calc(100cqh/720))}
+ #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;object-fit:contain}
+ /* VAR del fuera de juego: la jugada congelada con las lineas encima */
+ #var{left:0;top:0;width:100%;height:100%;display:none}
+ #varCartel{left:50%;top:calc(var(--u)*18);transform:translateX(-50%);display:none;align-items:stretch;height:calc(var(--u)*46);
+   font-size:calc(var(--u)*24);box-shadow:0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,0,0,.4)}
+ #varCartel .v{background:#1b1e28;color:#fff;display:flex;align-items:center;padding:0 calc(var(--u)*16);letter-spacing:.12em}
+ #varCartel .v b{color:#19d3ff;font-weight:normal;margin-right:calc(var(--u)*6)}
+ #varCartel .q{background:#f0f0f0;color:#1b1e28;display:flex;align-items:center;padding:0 calc(var(--u)*20)}
+ #varCartel .r{background:#e8322a;color:#fff;display:flex;align-items:center;padding:0 calc(var(--u)*18);letter-spacing:.05em;
+   transform-origin:left;animation:varSale .35s .9s both cubic-bezier(.2,.9,.3,1)}
+ @keyframes varSale{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+ #juego.var #varCartel{display:flex}
+ #juego.var #var{display:block}
+ #juego.var #marcador,#juego.var #abajo,#juego.var #cambio{visibility:hidden}
  .capa{position:absolute;pointer-events:none}
  /* marcador arriba a la izquierda: [tiempo][ LOC 0 | 0 VIS ] (overlay.marcador) */
  #marcador{left:calc(var(--u)*20);top:calc(var(--u)*20);display:flex;height:calc(var(--u)*40);font-size:calc(var(--u)*26);line-height:1}
@@ -68,16 +81,36 @@
  /* controles tactiles (movil y tablet) */
  #tactil{position:fixed;inset:0;display:none;z-index:3;pointer-events:none}
  #tactil.ver{display:block}
+ #tactil{--acento:#2f6bff;--acentoS:rgba(47,107,255,.55)}
+ #tactil.def{--acento:#ff4436;--acentoS:rgba(255,68,54,.55)}
  #stick{position:absolute;left:0;top:0;width:45vw;height:100%;pointer-events:auto;touch-action:none}
- #stickBase{position:absolute;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:.5vmin solid rgba(255,255,255,.35);
-   background:rgba(14,17,26,.25);left:18vmin;top:calc(100% - 22vmin)}
- #stickPunta{position:absolute;width:12vmin;height:12vmin;margin:-6vmin 0 0 -6vmin;border-radius:50%;background:rgba(240,240,240,.55);left:50%;top:50%}
- .bt{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(14,17,26,.45);border:.45vmin solid rgba(255,255,255,.45);
-   color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.6vmin;letter-spacing:.03em;text-align:center;line-height:1.05}
- .bt.on{background:rgba(23,82,212,.75);border-color:#fff}
- .bt.g{width:17vmin;height:17vmin}.bt.m{width:13vmin;height:13vmin}.bt.p{width:9vmin;height:9vmin;border-radius:2vmin;font-size:2.2vmin}
- body.tactil #abajo{top:calc(var(--u)*20);bottom:auto}
- body.tactil #cambio{top:calc(var(--u)*58);bottom:auto}
+ #stickBase{position:absolute;width:32vmin;height:32vmin;margin:-16vmin 0 0 -16vmin;border-radius:50%;left:19vmin;top:calc(100% - 23vmin);
+   background:radial-gradient(circle,rgba(14,17,26,.05) 0,rgba(14,17,26,.32) 66%,rgba(14,17,26,.5) 100%);
+   box-shadow:0 0 0 .5vmin rgba(255,255,255,.3) inset,0 .4vmin 1.6vmin rgba(0,0,0,.3);opacity:.5;transition:opacity .15s}
+ #stickBase.activo{opacity:1;transition:none}
+ #stickBase:before{content:"";position:absolute;inset:27%;border-radius:50%;border:.3vmin dashed rgba(255,255,255,.22)}
+ #stickDir{position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from -22.5deg,var(--acento) 0 45deg,transparent 45deg);
+   -webkit-mask:radial-gradient(circle,transparent 61%,#000 63%,#000 98%,transparent 100%);mask:radial-gradient(circle,transparent 61%,#000 63%,#000 98%,transparent 100%)}
+ #stickBase.activo #stickDir.ver{opacity:.9}
+ #stickPunta{position:absolute;width:14vmin;height:14vmin;margin:-7vmin 0 0 -7vmin;border-radius:50%;left:50%;top:50%;
+   background:radial-gradient(circle at 42% 35%,#fff 0,#e3e7f0 40%,#8e97ad 100%);box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.5),0 0 0 .5vmin var(--acentoS)}
+ .bt{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;
+   background:radial-gradient(circle at 50% 30%,rgba(46,52,72,.78),rgba(10,12,20,.66));border:.45vmin solid rgba(255,255,255,.55);
+   box-shadow:0 0 0 .5vmin var(--acentoS) inset,0 .5vmin 1.4vmin rgba(0,0,0,.4);color:#fff;display:flex;align-items:center;justify-content:center;
+   font-size:2.5vmin;letter-spacing:.03em;text-align:center;line-height:1.05;transition:transform .07s,background .25s,box-shadow .25s}
+ .bt:after{content:"";position:absolute;inset:-1.6vmin;border-radius:50%}
+ .bt.on{background:var(--acento);border-color:#fff;transform:scale(.9);box-shadow:0 0 2.4vmin var(--acento)}
+ .bt.g{width:18vmin;height:18vmin;font-size:3vmin}.bt.m{width:13.5vmin;height:13.5vmin}
+ .bt.p{width:9vmin;height:9vmin;border-radius:2vmin;font-size:2.2vmin;box-shadow:0 .5vmin 1.4vmin rgba(0,0,0,.4)}
+ .bt.p:after{inset:-1vmin;border-radius:2vmin}
+ .bt.fuera{opacity:0;pointer-events:none;transform:scale(.6)}
+ #modo{position:absolute;right:23vmin;bottom:42vmin;height:7.6vmin;display:flex;align-items:center;gap:1.2vmin;padding:0 2.2vmin;border-radius:3.8vmin;
+   background:rgba(10,12,20,.6);border:.35vmin solid var(--acento);font-size:2.4vmin;letter-spacing:.1em;transition:border-color .25s}
+ #modo i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:var(--acento);box-shadow:0 0 1.4vmin var(--acento)}
+ #tactil.cambio #modo{animation:modoSalta .45s}
+ @keyframes modoSalta{30%{transform:scale(1.15)}}
+ body.tactil #abajo{top:calc(var(--u)*20);bottom:auto;right:max(calc(var(--u)*14),calc(25vmin - (100vw - 100%) / 2))}
+ body.tactil #cambio{top:calc(var(--u)*58);bottom:auto;right:max(calc(var(--u)*14),calc(25vmin - (100vw - 100%) / 2))}
  /* pantalla de carga */
  #carga{position:fixed;inset:0;background:#0e111a radial-gradient(ellipse at 50% 40%,#1c2a55 0,#0e111a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;z-index:5}
  #carga .vs{display:flex;align-items:center;gap:6vw;font-size:6vh}
@@ -101,16 +134,20 @@
  <div id="aviso" class="capa"></div>
  <div id="pausa" class="capa"></div>
  <div id="repe" class="capa"><b>&#9679;</b>FUT27 &#8635;</div>
+ <canvas id="var" class="capa"></canvas>
+ <div id="varCartel" class="capa"><div class="v"><b>&#9673;</b>VAR</div><div class="q" id="varQue">REVISANDO</div><div class="r" id="varRes">FUERA DE JUEGO</div></div>
 </div>
 <div id="tactil">
- <div id="stick"><div id="stickBase"><div id="stickPunta"></div></div></div>
- <div class="bt g" data-a="11,15" style="right:4vmin;bottom:6vmin">PASE</div>
- <div class="bt g" data-a="12,16" style="right:23vmin;bottom:3vmin">TIRO</div>
- <div class="bt m" data-a="10,14" style="right:6vmin;bottom:26vmin">CENTRO</div>
- <div class="bt m" data-a="9,13" style="right:22vmin;bottom:22vmin">PASE<br>LARGO</div>
- <div class="bt m" data-a="18" style="right:40vmin;bottom:5vmin">SPRINT</div>
- <div class="bt m" data-a="17" style="right:38vmin;bottom:21vmin">CAMBIAR</div>
- <div class="bt m" data-a="19" style="right:8vmin;bottom:42vmin">REGATE</div>
+ <div id="stick"><div id="stickBase"><div id="stickDir"></div><div id="stickPunta"></div></div></div>
+ <div id="modo"><i></i><span id="modoTxt">ATAQUE</span></div>
+ <!-- data-a: con el balon, data-d: sin el (defensa). Los textos cambian solos -->
+ <div class="bt g" data-a="11" data-d="15" data-ta="PASE" data-td="PRESION" style="right:4vmin;bottom:5vmin">PASE</div>
+ <div class="bt g" data-a="12" data-d="14" data-ta="TIRO" data-td="ENTRADA" style="right:24vmin;bottom:2.5vmin">TIRO</div>
+ <div class="bt m" data-a="10" data-d="16" data-ta="CENTRO" data-td="PRESION|EQUIPO" style="right:5.5vmin;bottom:26vmin">CENTRO</div>
+ <div class="bt m" data-a="9" data-d="13" data-ta="PASE|LARGO" data-td="SALE|PORTERO" style="right:22.5vmin;bottom:22.5vmin">PASE<br>LARGO</div>
+ <div class="bt m" data-a="18" data-d="18" data-ta="SPRINT" data-td="SPRINT" style="right:42vmin;bottom:4vmin">SPRINT</div>
+ <div class="bt m" data-a="17" data-d="17" data-ta="CAMBIAR" data-td="CAMBIAR" style="right:39vmin;bottom:21vmin">CAMBIAR</div>
+ <div class="bt m" data-a="19" data-d="" data-ta="REGATE" data-td="" style="right:7vmin;bottom:43vmin">REGATE</div>
  <div class="bt p" id="btPausa" style="right:3vmin;top:3vmin">II</div>
  <div class="bt p" id="btCambio" style="right:14vmin;top:3vmin;display:none">⇄</div>
 </div>

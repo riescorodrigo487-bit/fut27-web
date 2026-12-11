@@ -275,7 +275,7 @@
     var onceR = FUT27D.once(rival.n, p.form_cpu, n, null);
     var kits = FUT27D.camisetas(local, rival, p.kit);
     var pasos = +p.pasos || PASOS_POR_MINUTO * (p.minutos || 6);
-    P = { pedido: p, local: local, rival: rival, n: n, futsal: futsal, mio: futsal ? null : mio, onceL: onceL, onceR: onceR,
+    P = { pasosEst: [], pasoAhora: 0, fdjVisto: null, var: null, pedido: p, local: local, rival: rival, n: n, futsal: futsal, mio: futsal ? null : mio, onceL: onceL, onceR: onceR,
       kits: kits, pasos: pasos, minutos: futsal ? 40 : 90,
       banquillo: new Banquillo(onceL, FUT27D.suplentes(local.n, onceL), n),
       score: [0, 0], ultimo: { 0: null, 1: null }, antes: [null, null], posesion: [0, 0], goleadores: [],
@@ -293,6 +293,29 @@
     ]).then(function (r) { P.bmps = [r[0], r[1]]; P.escudo = r[2]; });
   }
 
+  // resolucion del partido: la forma de la pantalla (sin estirar ni bandas) y tantos pixeles como aguante el aparato.
+  // ?calidad=baja|media|alta (o localStorage fut27_calidad) la fija a 540, 720 o 1080 lineas.
+  function tamRender() {
+    var q = new URLSearchParams(location.search).get('calidad');
+    try { q = q || localStorage.getItem('fut27_calidad'); } catch (e) {}
+    var movil = matchMedia('(pointer: coarse)').matches;
+    var r = $('juego').getBoundingClientRect(), w = r.width, h = r.height;
+    if (h > w && screen.width && screen.height) { w = screen.width; h = screen.height; }   // en vertical: la forma que tendra en horizontal
+    var aspecto = Math.max(4 / 3, Math.min(2.37, Math.max(w, h) / Math.max(1, Math.min(w, h))));
+    var alto = { baja: 540, media: 720, alta: 1080 }[q];
+    if (!alto) {
+      var gpu = '';
+      try {
+        var g = document.createElement('canvas').getContext('webgl2'), d = g && g.getExtension('WEBGL_debug_renderer_info');
+        gpu = d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
+        var l = g && g.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      } catch (e) {}
+      var flojo = movil || /Intel|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(gpu);
+      alto = Math.max(540, Math.min(flojo ? 720 : 1080, Math.round(Math.min(r.width, r.height) * (window.devicePixelRatio || 1))));
+    }
+    return [Math.round(alto * aspecto / 2) * 2, alto];
+  }
+
   function montarMotor() {
     var FS = M.FS;
     FS.writeFile(KITS_MOTOR + 'fcbarcelona_kit_02.bmp', P.bmps[0]);
@@ -300,7 +323,8 @@
     P.bmps = null;
     var club = function (c) { return { id: FUT27D.slug(c.n), nombre: c.n, codigo: c.c, c1: FUT27D.hex(c.a), c2: FUT27D.hex(c.b) }; };
     P.estadio = FUT27E.vestir(FS, club(P.local), club(P.rival), P.escudo);     // gradas, aficion y vallas del local
-    M.crear(1280, 720, '/datos', '/datos/fuente.ttf');
+    var tam = tamRender();
+    M.crear(tam[0], tam[1], '/datos', '/datos/fuente.ttf');
     var q = new URLSearchParams(location.search);   // ?sm=0 / ?sx=0: marcador / mensajes del motor (pruebas)
     M.opciones(q.get('sm') !== '0', q.get('sx') !== '0', true, 6000, 3000);
     var kl = P.kits.local.cols, kr = P.kits.rival.cols;
@@ -412,6 +436,7 @@
     previo = t;
     leerPausa();
     if (P.pausa) { navegarPausa(); return; }
+    if (P.var) { if (t - P.var.t0 > VAR_MS || (t - P.var.t0 > 1200 && saltarRepeticion())) finVar(); else { M.pintar(); dibujarVar(t); return; } }
     deuda = Math.min(deuda + dt, 250);
     var n = Math.floor(deuda / FISICA_MS);
     deuda -= n * FISICA_MS;
@@ -426,6 +451,8 @@
           if (sinJugar === 20) a = A.short_pass;    // como football_env_core: si nadie saca, saca el juego
           if (P.enJuego) {                           // match.py: Repeticion.grabar + _grabar_acciones
             M.grabarEstado(PASOS_REP + 2);
+            P.pasosEst.push(P.pasoAhora);           // que paso del partido es cada estado guardado (para el VAR)
+            if (P.pasosEst.length > PASOS_REP + 2) P.pasosEst.shift();
             P.acciones.push(a);
             if (P.acciones.length > PASOS_REP + 2) P.acciones.shift();
           }
@@ -440,18 +467,103 @@
         if (P.rep) { if (P.rep.i >= P.rep.acciones.length + REP_EXTRA) finRepeticion(); continue; }
         var o = M.info();
         P.enJuego = o.enJuego;
+        P.pasoAhora = o.paso;
+        if (tactil.modo && (o.equipoBalon === 0 || o.equipoBalon === 1)) tactil.modo(o.equipoBalon === 1);   // sin balon: botones de defensa
         sinJugar = o.enJuego ? 0 : sinJugar + 1;
         if (P.repPendiente && o.enJuego) { empezarRepeticion(); continue; }   // tras celebrar, antes de sacar
         if (o.enJuego || o.paso !== P.paso || o.goles[0] !== P.score[0] || o.goles[1] !== P.score[1]) trasPaso(o);
+        if (P.fdjVisto == null) P.fdjVisto = o.fdj.cuenta;
+        if (o.fdj.cuenta !== P.fdjVisto) {           // el arbitro acaba de pitar fuera de juego
+          P.fdjVisto = o.fdj.cuenta;
+          if (!P.fin && empezarVar(o.fdj)) break;
+        }
       }
     }
     M.pintar();
+  }
+
+  // ---------------- VAR del fuera de juego: la jugada congelada en el momento del pase, con las lineas ----------------
+  var VAR_MS = 5600;
+  function empezarVar(f) {
+    var i = P.pasosEst.lastIndexOf(f.paso);
+    if (i < 0 || (f.equipo !== 0 && f.equipo !== 1)) { aviso('FUERA DE JUEGO', 2.5); return false; }
+    M.verEstado(P.pasosEst.length - 1 - i);
+    var dist = Math.abs(f.x - f.linea);
+    P.var = { f: f, t0: performance.now(), dist: dist };
+    $('varQue').textContent = f.equipo === 0 ? P.local.c : P.rival.c;
+    $('varRes').textContent = 'FUERA DE JUEGO · ' + dist.toFixed(2).replace('.', ',') + ' M';
+    var j = $('juego');
+    j.classList.remove('var'); void j.offsetWidth; j.classList.add('var');
+    saltarAntes = true;
+    sonar('silbato', 0.8);
+    return true;
+  }
+  function finVar() {
+    if (!P.var) return;
+    P.var = null;
+    M.repeticionTerminar();             // vuelve al momento del pitido; los estados guardados ya no valen
+    P.pasosEst = []; P.acciones = [];
+    P.fdjVisto = null;
+    $('juego').classList.remove('var');
+    var c = $('var'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+  function dibujarVar(t) {
+    var v = P.var, f = v.f, cam = M.camara(), c = $('var');
+    if (!cam.ancho) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), r = c.getBoundingClientRect();
+    var W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    var g = c.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    var e = Math.min(W / cam.ancho, H / cam.alto), iw = cam.ancho * e, ih = cam.alto * e, ox = (W - iw) / 2, oy = (H - ih) / 2, m = cam.m;
+    function pt(x, y) {               // del campo (metros, suelo) a la pantalla con la camara del ultimo fotograma
+      var X = m[0] * x + m[1] * y + m[3], Y = m[4] * x + m[5] * y + m[7], Q = m[12] * x + m[13] * y + m[15];
+      if (Q < 0.05) return null;
+      return [ox + (X / Q * 0.5 + 0.5) * iw, oy + (0.5 - Y / Q * 0.5) * ih];
+    }
+    var ms = t - v.t0, crece = Math.max(0, Math.min(1, (ms - 250) / 650)), y0 = -36, y1 = -36 + 72 * crece;
+    function recorrido(x, desde, hasta, n) {
+      var l = [];
+      for (var k = 0; k <= n; k++) { var p = pt(x, desde + (hasta - desde) * k / n); if (p) l.push(p); }
+      return l;
+    }
+    // tinte de monitor
+    g.fillStyle = 'rgba(0,18,40,.16)';
+    g.fillRect(0, 0, W, H);
+    if (crece <= 0) return;
+    var a = recorrido(f.linea, y0, y1, 36), b = recorrido(f.x, y0, y1, 36);
+    if (a.length > 1 && b.length > 1) {           // la ventaja del atacante, en rojo
+      g.beginPath();
+      a.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      for (var k = b.length - 1; k >= 0; k--) g.lineTo(b[k][0], b[k][1]);
+      g.closePath();
+      g.fillStyle = 'rgba(255,59,48,' + (0.24 * Math.min(1, (ms - 900) / 400)).toFixed(3) + ')';
+      if (ms > 900) g.fill();
+    }
+    function trazo(l, col, ancho) {
+      if (l.length < 2) return;
+      g.beginPath();
+      l.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.shadowColor = col; g.shadowBlur = 10 * dpr;
+      g.strokeStyle = col; g.lineWidth = ancho * dpr;
+      g.stroke();
+      g.shadowBlur = 0;
+    }
+    trazo(a, '#19d3ff', 3.2);                         // penultimo defensor (o el balon)
+    if (ms > 600) trazo(b, '#ff3b30', 3.2);           // el que estaba en fuera de juego
+    if (ms > 600) {                                    // circulo a sus pies
+      var circ = [], rad = 1.1 + 0.15 * Math.sin(ms / 160);
+      for (var k = 0; k <= 32; k++) { var p = pt(f.x + Math.cos(k / 16 * Math.PI) * rad, f.y + Math.sin(k / 16 * Math.PI) * rad); if (p) circ.push(p); }
+      trazo(circ, '#ff3b30', 2.6);
+    }
   }
 
   // ---------------- repeticion del gol (match.py: Repeticion) ----------------
   var PASOS_REP = 55, REP_EXTRA = 12;
   function empezarRepeticion() {
     P.repPendiente = false;
+    P.pasosEst = [];
     var n = M.repeticionEmpezar();
     if (!n || P.acciones.length < n) { M.olvidarEstados(); P.acciones = []; return; }
     P.rep = { acciones: P.acciones.slice(-n), i: 0 };
@@ -462,6 +574,7 @@
     if (!P.rep) return;
     P.rep = null;
     M.repeticionTerminar();
+    P.fdjVisto = null;
     $('juego').classList.remove('repe');
     P.enJuego = true;
   }
@@ -660,24 +773,41 @@
     }
     addEventListener('touchstart', mostrar, { passive: true });
     addEventListener('touchend', completa, { passive: true });
-    addEventListener('pointerdown', function () { if (P && P.rep) tactil.toque = true; });
+    addEventListener('pointerdown', function () { if (P && (P.rep || P.var)) tactil.toque = true; });
     if (matchMedia('(pointer: coarse)').matches) { capa.classList.add('ver'); document.body.classList.add('tactil'); dispositivo = 'tactil'; }
+    var dirEl = $('stickDir'), dirAntes = -1;
+    function colocarBase(x, y) { base.style.left = x + 'px'; base.style.top = y + 'px'; }
     function mover(e) {
       var r = base.getBoundingClientRect(), rad = r.width / 2;
-      var dx = e.clientX - cx, dy = e.clientY - cy, l = Math.hypot(dx, dy), k = l > rad ? rad / l : 1;
+      var dx = e.clientX - cx, dy = e.clientY - cy, l = Math.hypot(dx, dy);
+      if (l > rad * 1.2) {                       // si el dedo se va lejos, el joystick le sigue
+        var s = stick.getBoundingClientRect(), k0 = (l - rad * 1.2) / l;
+        cx += dx * k0; cy += dy * k0;
+        colocarBase(cx - s.left, cy - s.top);
+        dx = e.clientX - cx; dy = e.clientY - cy; l = Math.hypot(dx, dy);
+      }
+      var k = l > rad ? rad / l : 1;
       punta.style.left = (50 + dx * k / r.width * 100) + '%';
       punta.style.top = (50 + dy * k / r.height * 100) + '%';
-      tactil.x = Math.max(-1, Math.min(1, dx / rad));
-      tactil.y = Math.max(-1, Math.min(1, dy / rad));
+      // 8 direcciones por angulo (sectores iguales de 45 grados) con zona muerta en el centro
+      var sector = l > rad * 0.22 ? Math.round(Math.atan2(dx, -dy) / (Math.PI / 4) + 8) % 8 : -1;
+      if (sector !== dirAntes) {
+        dirAntes = sector;
+        tactil.x = sector < 0 ? 0 : Math.round(Math.sin(sector * Math.PI / 4));
+        tactil.y = sector < 0 ? 0 : Math.round(-Math.cos(sector * Math.PI / 4));
+        dirEl.classList.toggle('ver', sector >= 0);
+        if (sector >= 0) dirEl.style.transform = 'rotate(' + sector * 45 + 'deg)';
+      }
     }
     stick.addEventListener('pointerdown', function (e) {
       if (dedoStick != null) return;
       dedoStick = e.pointerId;
       stick.setPointerCapture(e.pointerId);
-      var r = stick.getBoundingClientRect();     // el joystick aparece donde pones el dedo
-      base.style.left = (e.clientX - r.left) + 'px';
-      base.style.top = (e.clientY - r.top) + 'px';
+      var s = stick.getBoundingClientRect();     // el joystick aparece donde pones el dedo
       cx = e.clientX; cy = e.clientY;
+      colocarBase(cx - s.left, cy - s.top);
+      base.classList.add('activo');
+      dirAntes = -2;
       mover(e);
     });
     stick.addEventListener('pointermove', function (e) { if (e.pointerId === dedoStick) mover(e); });
@@ -685,17 +815,53 @@
       if (e.pointerId !== dedoStick) return;
       dedoStick = null;
       tactil.x = tactil.y = 0;
+      dirAntes = -1;
       punta.style.left = punta.style.top = '50%';
+      base.classList.remove('activo');
+      dirEl.classList.remove('ver');
+      base.style.left = base.style.top = '';      // vuelve a su sitio
     }
     stick.addEventListener('pointerup', soltarStick);
     stick.addEventListener('pointercancel', soltarStick);
-    Array.prototype.forEach.call(capa.querySelectorAll('.bt[data-a]'), function (b) {
-      var acc = b.dataset.a.split(',').map(Number);
-      function on(v) { b.classList.toggle('on', v); acc.forEach(function (a) { tactil.botones[a] = v; }); }
-      b.addEventListener('pointerdown', function (e) { b.setPointerCapture(e.pointerId); on(true); if (navigator.vibrate) navigator.vibrate(12); });
-      b.addEventListener('pointerup', function () { on(false); });
-      b.addEventListener('pointercancel', function () { on(false); });
+    // botones: con el balon (data-a) y sin el (data-d), cambian solos segun quien tenga el balon
+    var botones = Array.prototype.map.call(capa.querySelectorAll('.bt[data-a]'), function (b) {
+      var o = { acc: [], dedo: null };
+      function soltar() {
+        b.classList.remove('on');
+        o.acc.forEach(function (a) { tactil.botones[a] = false; });
+        o.dedo = null;
+      }
+      o.poner = function (def) {
+        var lista = (def ? b.dataset.d : b.dataset.a) || '';
+        if (lista === o.lista) return;            // igual en los dos modos (sprint, cambiar): sigue pulsado
+        if (o.dedo != null) soltar();
+        o.lista = lista;
+        o.acc = lista ? lista.split(',').map(Number) : [];
+        b.innerHTML = ((def ? b.dataset.td : b.dataset.ta) || '').split('|').map(esc).join('<br>');
+        b.classList.toggle('fuera', !o.acc.length);
+      };
+      b.addEventListener('pointerdown', function (e) {
+        if (!o.acc.length) return;
+        o.dedo = e.pointerId;
+        b.setPointerCapture(e.pointerId);
+        b.classList.add('on');
+        o.acc.forEach(function (a) { tactil.botones[a] = true; });
+        if (navigator.vibrate) navigator.vibrate(12);
+      });
+      b.addEventListener('pointerup', soltar);
+      b.addEventListener('pointercancel', soltar);
+      o.poner(false);
+      return o;
     });
+    var modoDef = false;
+    tactil.modo = function (def) {
+      if (def === modoDef) return;
+      modoDef = def;
+      capa.classList.toggle('def', def);
+      $('modoTxt').textContent = def ? 'DEFENSA' : 'ATAQUE';
+      capa.classList.remove('cambio'); void capa.offsetWidth; capa.classList.add('cambio');
+      botones.forEach(function (o) { o.poner(def); });
+    };
     $('btPausa').addEventListener('pointerdown', function () { if (P && P.empezado && !P.fin) { if (P.pausa) atrasPausa(); else abrirPausa(); } });
     $('btCambio').addEventListener('pointerdown', function () { pedirCambio = true; });
   }
@@ -775,5 +941,12 @@
     return cargarScript('datos.js');
   }).then(function () { return cargarScript('motor.js'); }).catch(error);
 
-  window.FUT27P = { estado: function () { return P; }, pausa: abrirPausa };   // para probar desde la consola
+  window.FUT27P = { estado: function () { return P; }, pausa: abrirPausa,   // para probar desde la consola
+    // VAR de prueba: linea en el defensa d del rival y fuera de juego del jugador a propio, hace 'atras' pasos
+    probarVar: function (d, a, atras) {
+      var o = M.info(), n = o.posiciones.length / 4, pe = P.pasosEst;
+      if (pe.length < 2) return 'sin estados';
+      var rx = o.posiciones[2 * (n + d)] * 54.4, ax = o.posiciones[2 * a] * 54.4, ay = o.posiciones[2 * a + 1] * -83.6;
+      return empezarVar({ equipo: 0, paso: pe[Math.max(0, pe.length - 1 - (atras || 0))], linea: rx, x: ax, y: ay, cuenta: -1 });
+    } };
 })();
