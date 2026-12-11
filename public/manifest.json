@@ -1,14 +1,17 @@
 {
+ "id": "./",
  "name": "FUT27",
  "short_name": "FUT27",
- "description": "FUT27: juego de fútbol 5 contra 5.",
+ "description": "FUT27: juego de fútbol que se juega en el navegador o instalado como app, en el móvil o en el PC.",
  "lang": "es",
- "start_url": "/jugar.html",
- "scope": "/",
- "display": "standalone",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
  "orientation": "landscape",
- "background_color": "#0f3f8a",
+ "background_color": "#061230",
  "theme_color": "#0b3d8c",
+ "categories": ["games", "sports"],
  "icons": [
   {"src": "icono192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
   {"src": "icono512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
