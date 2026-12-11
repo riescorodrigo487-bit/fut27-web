@@ -643,12 +643,23 @@
       capa.classList.add('ver');
       document.body.classList.add('tactil');
       if (dispositivo !== 'tactil') cambiarDispositivo('tactil');
-      var d = document.documentElement;      // pantalla completa y en horizontal, como un juego
-      if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).then(function () {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
-      }).catch(function () {});
+    }
+    // pantalla completa y en horizontal, como un juego. Solo se puede pedir al soltar el dedo (touchend), no al tocar.
+    // Dentro del menu la pide el menu para toda la pagina, asi sigue igual al volver del partido.
+    function completa() {
+      try { if (EMBEBIDO && parent.FUT27completa) return parent.FUT27completa(); } catch (e) {}
+      var d = document.documentElement, pide = d.requestFullscreen || d.webkitRequestFullscreen;
+      if (!pide || document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;
+      try {
+        var p = pide.call(d, { navigationUI: 'hide' });
+        if (p && p.then) p.then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+        }, function () {});
+      } catch (e) {}
     }
     addEventListener('touchstart', mostrar, { passive: true });
+    addEventListener('touchend', completa, { passive: true });
     addEventListener('pointerdown', function () { if (P && P.rep) tactil.toque = true; });
     if (matchMedia('(pointer: coarse)').matches) { capa.classList.add('ver'); document.body.classList.add('tactil'); dispositivo = 'tactil'; }
     function mover(e) {

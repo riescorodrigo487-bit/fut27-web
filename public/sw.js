@@ -1,6 +1,6 @@
 /* FUT27 instalado como app: guarda el juego para que abra y se juegue aunque no haya red.
    VERSION y BASE los rellena herramientas/menu_web.py en cada version. */
-var VERSION = '856460e82c62';
+var VERSION = 'e0032772cec4';
 var BASE = ["./", "index.html", "menu_web.js", "idioma.js", "globo.js", "jugador.js", "manifest.json", "creditos.html", "icono192.png", "icono512.png", "fut27.ico", "fut27.png", "img/fondo.jpg", "partido.html", "partido.js", "fut27_datos.js", "estadio.js", "motor.js", "motor.wasm", "datos.js", "motor.datos", "web/data/clubes.json", "web/data/plantillas.json", "web/data/aspecto_manual.json", "web/data/estrellas.json", "web/fuentes/manga.ttf", "web/fuentes/alegreya.ttf"];                    // menu + motor: se guardan al instalar, juntos, de la misma version
 var JUEGO = 'fut27-juego-' + VERSION;
 var EXTRA = 'fut27-extra';              // escudos, camisetas, sonidos...: se guardan al usarlos

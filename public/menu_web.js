@@ -106,6 +106,20 @@
   var pedirInstalar = null, barra = null;
   var instalada = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
   var esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // en el movil, a pantalla completa y en horizontal desde el primer toque (el navegador solo deja hacerlo al tocar);
+  // si se sale (gesto de volver), vuelve al siguiente toque. Instalada como app ya se abre asi.
+  function pantallaCompleta() {
+    var d = document.documentElement, pide = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (instalada || !pide || document.fullscreenElement || document.webkitFullscreenElement) return;
+    try {
+      var p = pide.call(d, { navigationUI: 'hide' });
+      if (p && p.then) p.then(function () {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+      }, function () {});
+    } catch (e) {}
+  }
+  window.FUT27completa = pantallaCompleta;
+  addEventListener('touchend', pantallaCompleta, { passive: true });
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedirInstalar = e; });
   addEventListener('appinstalled', function () { instalada = true; pedirInstalar = null; });
 
